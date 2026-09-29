@@ -1,0 +1,7 @@
+This file will be used as a way of making notes for what we add to the project, and when we add it.
+It doesn't have to be too in depth, but it is expected to at least explain what was added/reworked, and how it affects the project.
+As an example:
+
+- September 29th, 2026
+- Ethan Miller
+- Initiated the database of the project. Registered users can be identified by their usernames and passwords.
