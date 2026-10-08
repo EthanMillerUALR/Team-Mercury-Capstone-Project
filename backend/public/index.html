@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Youth Jobs</title></head>
+<body>
+  <h1>Youth Jobs</h1>
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (8+ chars)">
+  <button onclick="send('/api/register')">Register</button>
+  <button onclick="send('/api/login')">Log in</button>
+  <pre id="out"></pre>
+  <script>
+    async function send(path) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value
+        })
+      });
+      document.getElementById("out").textContent = res.status + " " + JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
