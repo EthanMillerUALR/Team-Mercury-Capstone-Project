@@ -1,23 +1,29 @@
-// minimal back end: register and log in users. SQLite for storage, libsodium for password hashing
+// Minimal back end: register and log in users. SQLite for storage, libsodium for password hashing.
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 #include <sodium.h>
 #include <sqlite3.h>
 
 #include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <mutex>
 #include <sstream>
+#include <string>
 
 using json = nlohmann::json;
 
+// APP_ROOT is set by CMake to the backend folder, so file paths work from anywhere.
+static const std::string kRoot = APP_ROOT;
+
 static sqlite3* db = nullptr;
-static std::mutex db_mutex;  // the server is multi-threaded and SQLite access goes through this lock
+static std::mutex db_mutex;  // the server is multi-threaded; SQLite access goes through this lock
 
-//  database helpers 
+// ---------- Database helpers ----------
 
-// returns false if the email is already taken.
+// Returns false if the email is already taken.
 static bool add_user(const std::string& email, const std::string& hash) {
     std::lock_guard<std::mutex> lock(db_mutex);
     sqlite3_stmt* st;
@@ -29,7 +35,7 @@ static bool add_user(const std::string& email, const std::string& hash) {
     return rc == SQLITE_DONE;
 }
 
-// returns false for no user found and fills in the user's id and stored password hash
+// Returns false if no such user. Fills in the user's id and stored password hash.
 static bool find_user(const std::string& email, long long& id, std::string& hash) {
     std::lock_guard<std::mutex> lock(db_mutex);
     sqlite3_stmt* st;
@@ -44,7 +50,7 @@ static bool find_user(const std::string& email, long long& id, std::string& hash
     return found;
 }
 
-//  small utility functions
+// ---------- Small utilities ----------
 
 static std::string get_string(const json& body, const char* key) {
     return (body.is_object() && body.contains(key) && body[key].is_string()) ? body[key].get<std::string>() : "";
@@ -55,31 +61,40 @@ static std::string lowercase(std::string s) {
     return s;
 }
 
+static std::string env_or(const char* name, const std::string& fallback) {
+    const char* v = std::getenv(name);
+    return (v && *v) ? std::string(v) : fallback;
+}
+
 static void reply(httplib::Response& res, int status, const json& body) {
     res.status = status;
     res.set_content(body.dump(), "application/json");
 }
 
-//  Main 
+// ---------- Main ----------
 
 int main() {
     if (sodium_init() < 0) return 1;
 
-    if (sqlite3_open("app.db", &db) != SQLITE_OK) {
+    if (sqlite3_open((kRoot + "/app.db").c_str(), &db) != SQLITE_OK) {
         std::cerr << "Could not open app.db\n";
         return 1;
     }
-    std::ifstream schema_file("schema.sql");
+    std::ifstream schema_file(kRoot + "/schema.sql");
+    if (!schema_file) {
+        std::cerr << "Could not find schema.sql in " << kRoot << "\n";
+        return 1;
+    }
     std::stringstream schema;
     schema << schema_file.rdbuf();
     char* err = nullptr;
     if (sqlite3_exec(db, schema.str().c_str(), nullptr, nullptr, &err) != SQLITE_OK) {
-        std::cerr << "Schema error: " << err << "\n(run the server from the repo root)\n";
+        std::cerr << "Schema error: " << err << "\n";
         return 1;
     }
 
     httplib::Server svr;
-    svr.set_mount_point("/", "public");  // serves public/index.html at http://localhost:8080
+    svr.set_mount_point("/", kRoot + "/public");  // serves public/index.html at the home page
 
     // POST /api/register   body: {"email": "...", "password": "..."}
     svr.Post("/api/register", [](const httplib::Request& req, httplib::Response& res) {
@@ -113,6 +128,9 @@ int main() {
         reply(res, 200, {{"message", "Login successful"}, {"user", {{"id", id}, {"email", email}}}});
     });
 
-    std::cout << "Running at http://127.0.0.1:8080\n";
-    svr.listen("127.0.0.1", 8080);
+    // Localhost only by default; the Codespaces config sets HOST=0.0.0.0 so port forwarding works.
+    const std::string host = env_or("HOST", "127.0.0.1");
+    const int port = std::stoi(env_or("PORT", "8080"));
+    std::cout << "Running at http://" << host << ":" << port << std::endl;
+    svr.listen(host, port);
 }
