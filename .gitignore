@@ -1,2 +1,3 @@
-backend/build/
-backend/*.db
+build/
+*.db
+.DS_Store
