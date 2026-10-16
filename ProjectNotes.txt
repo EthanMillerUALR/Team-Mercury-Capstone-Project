@@ -5,3 +5,9 @@ As an example:
 - September 29th, 2026
 - Ethan Miller
 - Initiated the database of the project. Registered users can be identified by their usernames and passwords.
+
+- October 16th, 2026
+- Ethan Miller
+- Expanded on and provided more detail to the Front End Login page. 
+- Added a system in the new app.js that allows for dynamic use of the page to act as both a login page and register page. 
+- Added a styles.css page that can be used for later front end development.

@@ -1,25 +1,77 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Youth Jobs</title></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Young Adult Employment</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
 <body>
-  <h1>Youth Jobs</h1>
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password (8+ chars)">
-  <button onclick="send('/api/register')">Register</button>
-  <button onclick="send('/api/login')">Log in</button>
-  <pre id="out"></pre>
-  <script>
-    async function send(path) {
-      const res = await fetch(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: document.getElementById("email").value,
-          password: document.getElementById("password").value
-        })
-      });
-      document.getElementById("out").textContent = res.status + " " + JSON.stringify(await res.json(), null, 2);
-    }
-  </script>
+  <header>
+    <button id="backButton" class="button button-secondary" type="button" hidden>
+      &larr; Back to Login
+    </button>
+    <div class="brand">Young Adult Employment</div>
+  </header>
+
+  <main>
+    <section class="card" id="authView">
+      <h1 id="formTitle">Welcome!</h1>
+      <p class="subtitle" id="formSubtitle">
+        Log in to continue to Young Adult Employment (WIP Name).
+      </p>
+
+      <form id="authForm">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Email"
+          autocomplete="email"
+          required
+        >
+        <p class="hint">
+          Please enter a valid email address, such as email@example.com.
+        </p>
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          minlength="8"
+          required
+        >
+        <p class="hint">
+          Password must contain at least 8 characters.
+        </p>
+
+        <div class="actions">
+          <button class="button button-primary" id="loginButton" type="submit">
+            Log in
+          </button>
+          <button class="button button-secondary" id="registerButton" type="button">
+            Register
+          </button>
+        </div>
+      </form>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card welcome" id="welcomeView" hidden>
+      <div class="welcome-icon" aria-hidden="true">&#10003;</div>
+      <h1>You're logged in!</h1>
+      <p class="subtitle">
+        Welcome to Young Adult Employment. You've successfully signed in.
+      </p>
+      <p id="welcomeEmail"></p>
+      <p id="welcomeId"></p>
+    </section>
+  </main>
 </body>
 </html>
