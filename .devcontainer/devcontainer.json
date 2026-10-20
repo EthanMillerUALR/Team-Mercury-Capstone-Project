@@ -1,0 +1,15 @@
+{
+  "name": "Youth Jobs Backend",
+  "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu",
+  "postCreateCommand": "cmake --version > /dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y cmake)",
+  "forwardPorts": [8080],
+  "remoteEnv": { "HOST": "0.0.0.0" },
+  "features": {
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-vscode.cpptools", "ms-vscode.cmake-tools"]
+    }
+  }
+}
