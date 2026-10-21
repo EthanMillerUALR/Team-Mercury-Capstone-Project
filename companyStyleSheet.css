@@ -1,0 +1,124 @@
+﻿body {
+    background-color: lightblue;
+}
+.company-page {
+    width: 900px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.company-banner {
+    height: 250px;
+    position: relative;
+    background: #ddd;
+}
+
+    .company-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.default-banner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+}
+
+.edit-button {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #333;
+    border-radius: 50%;
+    text-decoration: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+    .edit-button:hover {
+        background: #eee;
+    }
+
+.company-header {
+    display: flex;
+    align-items: center;
+    padding: 20px 30px;
+    border-bottom: 1px solid #ddd;
+}
+
+.profile-pictures {
+    width: 90px;
+    height: 90px;
+    margin-right: 20px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.profile-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.company-information h1 {
+    margin: 0 0 5px;
+}
+
+.company-information p {
+    margin: 0;
+    color: #666;
+}
+
+
+.company-content {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 40px;
+    padding: 30px;
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill {
+    padding: 7px 12px;
+    background: #e8e8e8;
+    border-radius: 15px;
+    font-size: 14px;
+}
+
+.company-post {
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+    .company-post h3 {
+        margin-bottom: 8px;
+    }
+
+    .company-post p {
+        color: #444;
+    }
+
+    .company-post small {
+        color: #888;
+    }

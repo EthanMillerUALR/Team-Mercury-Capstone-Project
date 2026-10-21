@@ -1,0 +1,199 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Page</title>
+    <link rel="stylesheet" href="companyStyleSheet.css">
+</head>
+    <body>
+
+
+
+        <div class="company-page">
+
+            <div class="company-banner">
+
+                <div id="companyBanner"
+                     class="default-banner">
+                    Company Background Banner
+                </div>
+
+
+                <button type="button"
+                        id="editBannerButton"
+                        class="edit-button"
+                        title="Change banner">
+                </button>
+                <input type="file"
+                       id="bannerUpload"
+                       accept="image/png, image/jpeg"
+                       hidden />
+
+            </div>
+
+            <div class="company-header">
+                <div class="profile-pictures">
+
+                    <span>Company PFP</span>
+
+
+                </div>
+
+                <div class="company-information">
+                    <h1>Model.CompanyName</h1>
+                    <p>Model.Address</p>
+                </div>
+            </div>
+
+            <div class="company-content">
+                <section class="skills-section">
+
+                    <h2>Skills / Requirements</h2>
+
+                    <div class="skills">
+                        <span class="skill">C++</span>
+                        <span class="skill">Python</span>
+                        <span class="skill">SQL</span>
+                        <span class="skill">Git</span>
+                        <span class="skill">Communication</span>
+                    </div>
+
+                </section>
+
+                <section class="posts-section">
+
+                    <h2>Company Updates</h2>
+
+                    <article class="company-post">
+                        <h3>We're Hiring!</h3>
+
+                        <p>
+                            We are currently looking for talented developers
+                            to join our team.
+                        </p>
+
+                        <small>October 18, 2026</small>
+                    </article>
+
+                    <article class="company-post">
+                        <h3>New Internship Opportunities</h3>
+
+                        <p>
+                            Our summer internship applications are now open.
+                            Check out our available positions.
+                        </p>
+
+                        <small>October 15, 2026</small>
+                    </article>
+
+                    <article class="company-post">
+                        <h3>Company Update</h3>
+
+                        <p>
+                            We are excited to announce several new opportunities
+                            for applicants.
+                        </p>
+
+                        <small>October 10, 2026</small>
+                    </article>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <script>
+
+            // Get the elements from the page
+            const editBannerButton =
+                document.getElementById("editBannerButton");
+
+            const bannerUpload =
+                document.getElementById("bannerUpload");
+
+            const companyBanner =
+                document.getElementById("companyBanner");
+
+
+            // When the edit button is clicked,
+            // open the file selection window
+            editBannerButton.addEventListener("click", function () {
+
+                bannerUpload.click();
+
+            });
+
+
+            // When the user selects an image
+            bannerUpload.addEventListener("change", function () {
+
+                const file = bannerUpload.files[0];
+
+                // Make sure a file was actually selected
+                if (!file) {
+                    return;
+                }
+
+
+                // Only allow PNG and JPEG
+                const allowedTypes = [
+                    "image/png",
+                    "image/jpeg"
+                ];
+
+                if (!allowedTypes.includes(file.type)) {
+
+                    alert("Please upload a PNG or JPEG image.");
+
+                    bannerUpload.value = "";
+
+                    return;
+                }
+
+
+                // Limit image size to 5 MB
+                const maxSize = 5 * 1024 * 1024;
+
+                if (file.size > maxSize) {
+
+                    alert("The image must be smaller than 5 MB.");
+
+                    bannerUpload.value = "";
+
+                    return;
+                }
+
+
+                // Create a temporary URL for the image
+                const imageURL = URL.createObjectURL(file);
+
+
+                // If the existing banner is a <div>,
+                // replace it with an <img>
+                if (companyBanner.tagName === "DIV") {
+
+                    const newBanner = document.createElement("img");
+
+                    newBanner.id = "companyBanner";
+                    newBanner.src = imageURL;
+                    newBanner.alt = "Company Banner";
+
+                    companyBanner.replaceWith(newBanner);
+
+                }
+                else {
+
+                    // Otherwise just replace the existing image
+                    companyBanner.src = imageURL;
+
+                }
+
+            });
+
+        </script>
+
+    </body>
+</html>
