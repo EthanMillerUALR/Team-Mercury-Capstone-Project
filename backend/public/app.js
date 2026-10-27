@@ -2,6 +2,7 @@
 const authView = document.getElementById("authView");
 const welcomeView = document.getElementById("welcomeView");
 const backButton = document.getElementById("backButton");
+const homeButton = document.getElementById("homeButton");
 
 const authForm = document.getElementById("authForm");
 const emailInput = document.getElementById("email");
@@ -31,6 +32,7 @@ function showWelcome(email, id) {
   authView.hidden = true;
   welcomeView.hidden = false;
   backButton.hidden = false;
+  homeButton.hidden = false;
 
   welcomeEmail.textContent = "Signed in as " + email;
   welcomeId.textContent = "Account ID: " + id;
@@ -42,6 +44,7 @@ function showLogin() {
   welcomeView.hidden = true;
   authView.hidden = false;
   backButton.hidden = true;
+  homeButton.hidden = true;
 
   isRegistering = false;
 
@@ -127,6 +130,9 @@ async function send(path) {
     }
 
     if (path === "/api/login") {
+      sessionStorage.setItem("userEmail", data.user.email);
+      sessionStorage.setItem("userId", String(data.user.id));
+
       showWelcome(data.user.email, data.user.id);
     } else {
       isRegistering = false;
@@ -185,3 +191,6 @@ registerButton.addEventListener("click", function() {
 });
 
 backButton.addEventListener("click", showLogin);
+homeButton.addEventListener("click", function() {
+  window.location.href = "/home.html";
+});
