@@ -31,7 +31,15 @@ target_include_directories(sqlite3_lib PUBLIC ${sqlite_SOURCE_DIR})
 target_compile_definitions(sqlite3_lib PRIVATE SQLITE_OMIT_LOAD_EXTENSION)
 target_link_libraries(sqlite3_lib PUBLIC Threads::Threads)
 
-add_executable(backend main.cpp)
+# To add a feature, create src/<feature>.cpp and list it here.
+add_executable(backend
+  src/main.cpp
+  src/database.cpp
+  src/users.cpp
+  src/listings.cpp
+  src/applications.cpp)
+
+target_include_directories(backend PRIVATE src)
 
 # The program finds schema.sql, public/ and app.db relative to this folder,
 # so it works no matter where you launch it from.

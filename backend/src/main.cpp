@@ -1,0 +1,82 @@
+// Startup and wiring only. Features live in users.cpp, listings.cpp and applications.cpp.
+#include <httplib.h>
+#include <sodium.h>
+
+#include <cstdlib>
+#include <exception>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+#include "applications.hpp"
+#include "database.hpp"
+#include "listings.hpp"
+#include "users.hpp"
+
+// APP_ROOT is set by CMake to the backend folder, so file paths work from anywhere.
+static const std::string kRoot = APP_ROOT;
+
+static std::string env_or(const char* name, const std::string& fallback) {
+    const char* v = std::getenv(name);
+    return (v && *v) ? std::string(v) : fallback;
+}
+
+// The first version of this project had a different users table. Catch that early with a clear message.
+static void check_for_old_database(Database& db) {
+    bool has_users = false;
+    bool has_username = false;
+    {
+        Statement q(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users';");
+        has_users = q.step();
+    }
+    if (has_users) {
+        Statement q(db, "SELECT 1 FROM pragma_table_info('users') WHERE name = 'username';");
+        has_username = q.step();
+    }
+    if (has_users && !has_username) {
+        throw std::runtime_error(
+            "Your app.db was created by an older version of the project. "
+            "Delete backend/app.db and start the server again.");
+    }
+}
+
+int main() {
+    try {
+        if (sodium_init() < 0) throw std::runtime_error("libsodium failed to initialize");
+
+        Database db(kRoot + "/app.db");
+        check_for_old_database(db);
+
+        std::ifstream schema_file(kRoot + "/schema.sql");
+        if (!schema_file) throw std::runtime_error("Could not find schema.sql in " + kRoot);
+        std::stringstream schema;
+        schema << schema_file.rdbuf();
+        db.exec(schema.str());
+
+        httplib::Server svr;
+        svr.set_payload_max_length(1024 * 1024);  // 1 MB request limit
+        svr.set_exception_handler([](const httplib::Request&, httplib::Response& res, std::exception_ptr) {
+            res.status = 500;
+            res.set_content("{\"error\":\"Internal server error\"}", "application/json");
+        });
+        svr.set_mount_point("/", kRoot + "/public");  // serves public/index.html at the home page
+
+        svr.Get("/api/health", [](const httplib::Request&, httplib::Response& res) {
+            res.set_content("{\"status\":\"ok\"}", "application/json");
+        });
+        register_user_routes(svr, db);
+        register_listing_routes(svr, db);
+        register_application_routes(svr, db);
+
+        // Localhost only by default; the Codespaces config sets HOST=0.0.0.0 so port forwarding works.
+        const std::string host = env_or("HOST", "127.0.0.1");
+        const int port = std::stoi(env_or("PORT", "8080"));
+        std::cout << "Running at http://" << host << ":" << port << std::endl;
+        if (!svr.listen(host, port)) throw std::runtime_error("Could not start server on port " + std::to_string(port));
+    } catch (const std::exception& e) {
+        std::cerr << "Fatal: " << e.what() << std::endl;
+        return 1;
+    }
+    return 0;
+}
