@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - Job Search</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/jobs.js" defer></script>
+</head>
+
+<body class="jobs-page-body">
+  <header>
+    <a class="brand" href="/home.html">Youth Jobs</a>
+    <a class="button button-secondary" href="/home.html">Back to Home</a>
+  </header>
+
+  
+<main class="jobs-page">
+  <div class="jobs-layout">
+
+    <!-- Left column: search controls -->
+    <section class="job-search-panel">
+      <p class="section-label">WORK IN PROGRESS</p>
+      <h1>Job Search</h1>
+      <p class="search-description">
+        Testing for a job search function, will be used for help in looking through job list.
+      </p>
+
+      <div class="search-controls">
+        <label for="jobSearch">Search jobs</label>
+        <input
+          type="search"
+          id="jobSearch"
+          placeholder="Job title or employer..."
+        />
+
+        <label for="jobType">Employment type</label>
+        <select id="jobType">
+          <option value="all">All types</option>
+          <option value="Full-time">Full-time</option>
+          <option value="Part-time">Part-time</option>
+          <option value="Seasonal">Seasonal</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Right column: job listings -->
+    <section class="job-results-panel">
+      <div class="job-results-header">
+        <div>
+          <h2>Job List</h2>
+          <p>Test to see the formatting of jobs.</p>
+        </div>
+        <span id="jobCount" class="job-count">Loading...</span>
+      </div>
+
+      <div id="jobList" class="job-list">
+        <p>Loading jobs...</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+</body>
+</html>

@@ -125,7 +125,40 @@ int main() {
         if (!find_user(email, id, hash) || crypto_pwhash_str_verify(hash.c_str(), password.c_str(), password.size()) != 0) {
             return reply(res, 401, {{"error", "Invalid email or password"}});
         }
-        reply(res, 200, {{"message", "Login successful"}, {"user", {{"id", id}, {"email", email}}}});
+        reply(res, 200, {{"message", "Login successful"}, {"user", {{"id", id}, {"email", email}}}
+        });
+    });
+
+    // GET /api/jobs - temporary sample job listings
+    svr.Get("/api/jobs", [](const httplib::Request&, httplib::Response& res) {
+        json jobs = json::array({
+            {
+                {"id", 1},
+                {"title", "Grocery Store Assistant"},
+                {"employer", "Fresh Market"},
+                {"location", "Little Rock, AR"},
+                {"type", "Part-time"},
+                {"description", "Help customers and restock store shelves."}
+            },
+            {
+                {"id", 2},
+                {"title", "Junior Web Developer"},
+                {"employer", "Bright Apps"},
+                {"location", "Remote"},
+                {"type", "Full-time"},
+                {"description", "Assist with building and maintaining websites."}
+            },
+            {
+                {"id", 3},
+                {"title", "Summer Camp Counselor"},
+                {"employer", "Adventure Camp"},
+                {"location", "Little Rock, AR"},
+                {"type", "Seasonal"},
+                {"description", "Help organize activities for younger campers."}
+            }
+        });
+
+        reply(res, 200, {{"jobs", jobs}});
     });
 
     // Localhost only by default; the Codespaces config sets HOST=0.0.0.0 so port forwarding works.
