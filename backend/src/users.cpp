@@ -27,15 +27,9 @@ std::string hash_token(const std::string& token) {
     return to_hex(digest, sizeof digest);
 }
 
-bool valid_username(const std::string& u) {
-    if (u.size() < 3 || u.size() > 30) return false;
-    return std::all_of(u.begin(), u.end(), [](unsigned char c) {
-        return std::islower(c) || std::isdigit(c) || c == '_' || c == '.' || c == '-';
-    });
-}
 
 json user_json(const AuthUser& u) {
-    return json{{"id", u.id}, {"username", u.username}, {"email", u.email}, {"role", u.role}};
+    return json{{"id", u.id}, {"name", u.name}, {"email", u.email}, {"role", u.role}};
 }
 
 }  // namespace
@@ -46,7 +40,7 @@ std::optional<AuthUser> current_user(Database& db, const httplib::Request& req) 
 
     auto lock = db.lock();
     Statement q(db,
-                "SELECT u.id, u.username, u.email, u.role "
+                "SELECT u.id, u.name, u.email, u.role "
                 "FROM sessions s JOIN users u ON u.id = s.user_id "
                 "WHERE s.token_hash = ? AND s.expires_at > datetime('now');");
     q.bind(1, hash_token(token));
@@ -72,14 +66,13 @@ std::optional<AuthUser> require_role(Database& db, const httplib::Request& req, 
 
 void register_user_routes(httplib::Server& svr, Database& db) {
     // POST /api/register
-    // body: username, email, password, name, role ("applicant" or "employer"),
+    // body: email, password, name, role ("applicant" or "employer"),
     //       optional: birth_date (YYYY-MM-DD), phone_number, location,
     //       applicants: preferred_job   employers: company_name (required), company_location
     svr.Post("/api/register", [&db](const httplib::Request& req, httplib::Response& res) {
         json body;
         if (!parse_body(req, res, body)) return;
 
-        const std::string username = lowercase(trim(str_field(body, "username")));
         const std::string email = lowercase(trim(str_field(body, "email")));
         const std::string password = str_field(body, "password");
         const std::string name = trim(str_field(body, "name"));
@@ -87,8 +80,6 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         const std::string birth_date = trim(str_field(body, "birth_date"));
         const std::string company_name = trim(str_field(body, "company_name"));
 
-        if (!valid_username(username))
-            return reply_error(res, 400, "Username must be 3-30 characters: lowercase letters, numbers, . _ -");
         if (email.size() < 3 || email.size() > 254 || email.find('@') == std::string::npos)
             return reply_error(res, 400, "A valid email is required");
         if (password.size() < 8 || password.size() > 128)
@@ -112,11 +103,6 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         auto lock = db.lock();
 
         {
-            Statement q(db, "SELECT 1 FROM users WHERE username = ?;");
-            q.bind(1, username);
-            if (q.step()) return reply_error(res, 409, "Username already taken");
-        }
-        {
             Statement q(db, "SELECT 1 FROM users WHERE email = ?;");
             q.bind(1, email);
             if (q.step()) return reply_error(res, 409, "Email already registered");
@@ -126,19 +112,18 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         Transaction tx(db);
         long long user_id;
         {
-            Statement u(db, "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?);");
-            u.bind(1, username).bind(2, email).bind(3, std::string(hash)).bind(4, role).run();
+            Statement u(db, "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?);");
+            u.bind(1, name).bind(2, email).bind(3, std::string(hash)).bind(4, role).run();
             user_id = db.last_insert_id();
         }
         {
             Statement p(db,
-                        "INSERT INTO profiles (user_id, name, birth_date, phone_number, location) "
-                        "VALUES (?, ?, ?, ?, ?);");
+                        "INSERT INTO profiles (user_id, birth_date, phone_number, location) "
+                        "VALUES (?, ?, ?, ?);");
             p.bind(1, user_id)
-                .bind(2, name)
-                .bind_opt(3, nonempty(birth_date))
-                .bind_opt(4, nonempty(trim(str_field(body, "phone_number"))))
-                .bind_opt(5, nonempty(trim(str_field(body, "location"))))
+                .bind_opt(2, nonempty(birth_date))
+                .bind_opt(3, nonempty(trim(str_field(body, "phone_number"))))
+                .bind_opt(4, nonempty(trim(str_field(body, "location"))))
                 .run();
         }
         if (role == "applicant") {
@@ -153,18 +138,16 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         }
         tx.commit();
 
-        reply(res, 201, json{{"user", user_json(AuthUser{user_id, username, email, role})}});
+        reply(res, 201, json{{"user", user_json(AuthUser{user_id, name, email, role})}});
     });
 
     // POST /api/login
-    // body: login (email OR username) and password. "email" or "username" also work as the field name.
+    // body: email and password
     svr.Post("/api/login", [&db](const httplib::Request& req, httplib::Response& res) {
         json body;
         if (!parse_body(req, res, body)) return;
 
-        std::string login = lowercase(trim(str_field(body, "login")));
-        if (login.empty()) login = lowercase(trim(str_field(body, "email")));
-        if (login.empty()) login = lowercase(trim(str_field(body, "username")));
+        const std::string email = lowercase(trim(str_field(body, "email")));
         const std::string password = str_field(body, "password");
 
         AuthUser user{};
@@ -173,9 +156,9 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         {
             auto lock = db.lock();
             Statement q(db,
-                        "SELECT id, username, email, role, password_hash FROM users "
-                        "WHERE email = ?1 OR username = ?1;");
-            q.bind(1, login);
+                        "SELECT id, name, email, role, password_hash FROM users "
+                        "WHERE email = ?;");
+            q.bind(1, email);
             if (q.step()) {
                 user = AuthUser{q.integer(0), q.text(1), q.text(2), q.text(3)};
                 stored_hash = q.text(4);
@@ -219,13 +202,13 @@ void register_user_routes(httplib::Server& svr, Database& db) {
 
         auto lock = db.lock();
         {
-            Statement p(db, "SELECT name, birth_date, phone_number, location FROM profiles WHERE user_id = ?;");
+            Statement p(db, "SELECT birth_date, phone_number, location FROM profiles WHERE user_id = ?;");
             p.bind(1, user->id);
             if (p.step()) {
-                out["profile"] = json{{"name", p.text(0)},
-                                      {"birth_date", text_or_null(p, 1)},
-                                      {"phone_number", text_or_null(p, 2)},
-                                      {"location", text_or_null(p, 3)}};
+                out["profile"] = json{
+                                      {"birth_date", text_or_null(p, 0)},
+                                      {"phone_number", text_or_null(p, 1)},
+                                      {"location", text_or_null(p, 2)}};
             }
         }
         if (user->role == "applicant") {
@@ -272,13 +255,24 @@ void register_user_routes(httplib::Server& svr, Database& db) {
 
         auto lock = db.lock();
         Transaction tx(db);
+        // Update the user's name in the users table.
+        if (name) {
+            Statement u(db, "UPDATE users SET name = ? WHERE id = ?;");
+            u.bind(1, *name).bind(2, user->id).run();
+        }
+
+        // Update the remaining profile information.
         {
             Statement p(db,
-                        "UPDATE profiles SET name = COALESCE(?1, name), birth_date = COALESCE(?2, birth_date), "
-                        "phone_number = COALESCE(?3, phone_number), location = COALESCE(?4, location) "
-                        "WHERE user_id = ?5;");
-            p.bind_opt(1, name).bind_opt(2, birth_date).bind_opt(3, phone_number).bind_opt(4, location);
-            p.bind(5, user->id).run();
+                        "UPDATE profiles SET birth_date = COALESCE(?1, birth_date), "
+                        "phone_number = COALESCE(?2, phone_number), "
+                        "location = COALESCE(?3, location) "
+                        "WHERE user_id = ?4;");
+            p.bind_opt(1, birth_date)
+                .bind_opt(2, phone_number)
+                .bind_opt(3, location)
+                .bind(4, user->id)
+                .run();
         }
         if (user->role == "applicant") {
             Statement a(db, "UPDATE applicants SET preferred_job = COALESCE(?1, preferred_job) WHERE user_id = ?2;");
