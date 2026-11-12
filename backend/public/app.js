@@ -33,6 +33,7 @@ function showWelcome(email, id) {
   welcomeView.hidden = false;
   backButton.hidden = false;
   homeButton.hidden = false;
+  homeButton.hidden = false;
 
   welcomeEmail.textContent = "Signed in as " + email;
   welcomeId.textContent = "Account ID: " + id;
@@ -130,6 +131,9 @@ async function send(path) {
     }
 
     if (path === "/api/login") {
+      sessionStorage.setItem("userEmail", data.user.email);
+      sessionStorage.setItem("userId", String(data.user.id));
+
       sessionStorage.setItem("userEmail", data.user.email);
       sessionStorage.setItem("userId", String(data.user.id));
 
