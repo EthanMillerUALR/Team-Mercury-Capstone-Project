@@ -6,7 +6,7 @@
 -- Accounts (User Information)
 CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT NOT NULL UNIQUE,                 -- stored lowercase
+    name      TEXT NOT NULL,                 -- stored lowercase
     email         TEXT NOT NULL UNIQUE,                 -- stored lowercase
     password_hash TEXT NOT NULL,                        -- Argon2id hash, never the password
     role          TEXT NOT NULL CHECK (role IN ('applicant', 'employer')),
@@ -24,7 +24,6 @@ CREATE TABLE IF NOT EXISTS sessions (
 -- Profile Information (one per user)
 CREATE TABLE IF NOT EXISTS profiles (
     user_id      INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    name         TEXT NOT NULL,
     birth_date   TEXT,                                  -- YYYY-MM-DD; age is calculated from this
     phone_number TEXT,
     location     TEXT,

@@ -23,21 +23,29 @@ static std::string env_or(const char* name, const std::string& fallback) {
 }
 
 // The first version of this project had a different users table. Catch that early with a clear message.
+// Check whether an existing database uses the old account structure.
 static void check_for_old_database(Database& db) {
     bool has_users = false;
-    bool has_username = false;
+    bool has_name = false;
+
     {
-        Statement q(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users';");
+        Statement q(db,
+            "SELECT 1 FROM sqlite_master "
+            "WHERE type = 'table' AND name = 'users';");
         has_users = q.step();
     }
+
     if (has_users) {
-        Statement q(db, "SELECT 1 FROM pragma_table_info('users') WHERE name = 'username';");
-        has_username = q.step();
+        Statement q(db,
+            "SELECT 1 FROM pragma_table_info('users') "
+            "WHERE name = 'name';");
+        has_name = q.step();
     }
-    if (has_users && !has_username) {
+
+    if (has_users && !has_name) {
         throw std::runtime_error(
-            "Your app.db was created by an older version of the project. "
-            "Delete backend/app.db and start the server again.");
+            "Your app.db uses an outdated account structure. "
+            "Back up or recreate backend/app.db before restarting the server.");
     }
 }
 
