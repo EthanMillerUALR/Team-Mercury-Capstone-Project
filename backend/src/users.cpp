@@ -38,6 +38,105 @@ json user_json(const AuthUser& u) {
     return json{{"id", u.id}, {"username", u.username}, {"email", u.email}, {"role", u.role}};
 }
 
+constexpr size_t kMaxResumeBytes = 5 * 1024 * 1024;
+constexpr size_t kMaxPictureBytes = 2 * 1024 * 1024;
+
+std::string random_suffix() {
+    unsigned char bytes[12];
+    randombytes_buf(bytes, sizeof bytes);
+    return to_hex(bytes, sizeof bytes);
+}
+
+bool starts_with_bytes(const std::string& data, const std::vector<unsigned char>& signature) {
+    if (data.size() < signature.size()) return false;
+    for (size_t i = 0; i < signature.size(); ++i) {
+        if (static_cast<unsigned char>(data[i]) != signature[i]) return false;
+    }
+    return true;
+}
+
+bool valid_pdf(const std::string& data) {
+    return data.rfind("%PDF-", 0) == 0;
+}
+
+bool valid_docx(const std::string& data) {
+    return data.size() >= 4 && static_cast<unsigned char>(data[0]) == 0x50 &&
+           static_cast<unsigned char>(data[1]) == 0x4b &&
+           (static_cast<unsigned char>(data[2]) == 0x03 || static_cast<unsigned char>(data[2]) == 0x05 ||
+            static_cast<unsigned char>(data[2]) == 0x07) &&
+           (static_cast<unsigned char>(data[3]) == 0x04 || static_cast<unsigned char>(data[3]) == 0x06 ||
+            static_cast<unsigned char>(data[3]) == 0x08);
+}
+
+bool valid_picture(const std::string& data, const std::string& extension) {
+    if (extension == ".png") {
+        static const std::vector<unsigned char> signature{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
+        return starts_with_bytes(data, signature);
+    }
+    if (extension == ".jpg" || extension == ".jpeg") {
+        return data.size() >= 3 && static_cast<unsigned char>(data[0]) == 0xff &&
+               static_cast<unsigned char>(data[1]) == 0xd8 && static_cast<unsigned char>(data[2]) == 0xff;
+    }
+    return false;
+}
+
+std::string stored_upload_path(const std::string& path, const std::string& category) {
+    const std::string prefix = "uploads/" + category + "/";
+    if (path.rfind(prefix, 0) != 0 || path.find("..") != std::string::npos) return {};
+    return path;
+}
+
+void remove_old_upload(const std::string& old_path, const std::string& category) {
+    const std::string safe_path = stored_upload_path(old_path, category);
+    if (safe_path.empty()) return;
+    std::error_code error;
+    std::filesystem::remove(std::filesystem::path(APP_ROOT) / safe_path, error);
+}
+
+bool save_upload(const std::string& relative_path, const std::string& contents) {
+    const std::filesystem::path destination = std::filesystem::path(APP_ROOT) / relative_path;
+    std::error_code error;
+    std::filesystem::create_directories(destination.parent_path(), error);
+    if (error) return false;
+    std::ofstream output(destination, std::ios::binary | std::ios::trunc);
+    if (!output) return false;
+    output.write(contents.data(), static_cast<std::streamsize>(contents.size()));
+    return output.good();
+}
+
+void send_stored_file(Database& db, const AuthUser& user, httplib::Response& res,
+                      const std::string& category, bool download) {
+    std::string relative_path;
+    {
+        auto lock = db.lock();
+        const std::string sql = category == "pictures"
+            ? "SELECT picture_path FROM profiles WHERE user_id = ?;"
+            : "SELECT resume_path FROM applicants WHERE user_id = ?;";
+        Statement q(db, sql);
+        q.bind(1, user.id);
+        if (q.step() && !q.is_null(0)) relative_path = q.text(0);
+    }
+    const std::string safe_path = stored_upload_path(relative_path, category);
+    if (safe_path.empty()) return reply_error(res, 404, "File not found");
+
+    const std::filesystem::path full_path = std::filesystem::path(APP_ROOT) / safe_path;
+    std::ifstream input(full_path, std::ios::binary);
+    if (!input) return reply_error(res, 404, "File not found");
+    const std::string contents((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    const std::string extension = full_path.extension().string();
+    std::string content_type = "application/octet-stream";
+    if (extension == ".pdf") content_type = "application/pdf";
+    else if (extension == ".docx") content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    else if (extension == ".png") content_type = "image/png";
+    else if (extension == ".jpg" || extension == ".jpeg") content_type = "image/jpeg";
+
+    res.set_content(contents, content_type);
+    res.set_header("Cache-Control", "private, no-store");
+    if (download) res.set_header("Content-Disposition", "attachment; filename=\"resume" + extension + "\"");
+    res.set_header("X-Content-Type-Options", "nosniff");
+}
+
+
 }  // namespace
 
 std::optional<AuthUser> current_user(Database& db, const httplib::Request& req) {
@@ -46,7 +145,7 @@ std::optional<AuthUser> current_user(Database& db, const httplib::Request& req) 
 
     auto lock = db.lock();
     Statement q(db,
-                "SELECT u.id, u.username, u.email, u.role "
+                "SELECT u.id, u.name, u.email, u.role "
                 "FROM sessions s JOIN users u ON u.id = s.user_id "
                 "WHERE s.token_hash = ? AND s.expires_at > datetime('now');");
     q.bind(1, hash_token(token));
@@ -72,14 +171,13 @@ std::optional<AuthUser> require_role(Database& db, const httplib::Request& req, 
 
 void register_user_routes(httplib::Server& svr, Database& db) {
     // POST /api/register
-    // body: username, email, password, name, role ("applicant" or "employer"),
+    // body: email, password, name, role ("applicant" or "employer"),
     //       optional: birth_date (YYYY-MM-DD), phone_number, location,
     //       applicants: preferred_job   employers: company_name (required), company_location
     svr.Post("/api/register", [&db](const httplib::Request& req, httplib::Response& res) {
         json body;
         if (!parse_body(req, res, body)) return;
 
-        const std::string username = lowercase(trim(str_field(body, "username")));
         const std::string email = lowercase(trim(str_field(body, "email")));
         const std::string password = str_field(body, "password");
         const std::string name = trim(str_field(body, "name"));
@@ -87,8 +185,6 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         const std::string birth_date = trim(str_field(body, "birth_date"));
         const std::string company_name = trim(str_field(body, "company_name"));
 
-        if (!valid_username(username))
-            return reply_error(res, 400, "Username must be 3-30 characters: lowercase letters, numbers, . _ -");
         if (email.size() < 3 || email.size() > 254 || email.find('@') == std::string::npos)
             return reply_error(res, 400, "A valid email is required");
         if (password.size() < 8 || password.size() > 128)
@@ -112,11 +208,6 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         auto lock = db.lock();
 
         {
-            Statement q(db, "SELECT 1 FROM users WHERE username = ?;");
-            q.bind(1, username);
-            if (q.step()) return reply_error(res, 409, "Username already taken");
-        }
-        {
             Statement q(db, "SELECT 1 FROM users WHERE email = ?;");
             q.bind(1, email);
             if (q.step()) return reply_error(res, 409, "Email already registered");
@@ -126,19 +217,18 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         Transaction tx(db);
         long long user_id;
         {
-            Statement u(db, "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?);");
-            u.bind(1, username).bind(2, email).bind(3, std::string(hash)).bind(4, role).run();
+            Statement u(db, "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?);");
+            u.bind(1, name).bind(2, email).bind(3, std::string(hash)).bind(4, role).run();
             user_id = db.last_insert_id();
         }
         {
             Statement p(db,
-                        "INSERT INTO profiles (user_id, name, birth_date, phone_number, location) "
-                        "VALUES (?, ?, ?, ?, ?);");
+                        "INSERT INTO profiles (user_id, birth_date, phone_number, location) "
+                        "VALUES (?, ?, ?, ?);");
             p.bind(1, user_id)
-                .bind(2, name)
-                .bind_opt(3, nonempty(birth_date))
-                .bind_opt(4, nonempty(trim(str_field(body, "phone_number"))))
-                .bind_opt(5, nonempty(trim(str_field(body, "location"))))
+                .bind_opt(2, nonempty(birth_date))
+                .bind_opt(3, nonempty(trim(str_field(body, "phone_number"))))
+                .bind_opt(4, nonempty(trim(str_field(body, "location"))))
                 .run();
         }
         if (role == "applicant") {
@@ -153,18 +243,16 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         }
         tx.commit();
 
-        reply(res, 201, json{{"user", user_json(AuthUser{user_id, username, email, role})}});
+        reply(res, 201, json{{"user", user_json(AuthUser{user_id, name, email, role})}});
     });
 
     // POST /api/login
-    // body: login (email OR username) and password. "email" or "username" also work as the field name.
+    // body: email and password
     svr.Post("/api/login", [&db](const httplib::Request& req, httplib::Response& res) {
         json body;
         if (!parse_body(req, res, body)) return;
 
-        std::string login = lowercase(trim(str_field(body, "login")));
-        if (login.empty()) login = lowercase(trim(str_field(body, "email")));
-        if (login.empty()) login = lowercase(trim(str_field(body, "username")));
+        const std::string email = lowercase(trim(str_field(body, "email")));
         const std::string password = str_field(body, "password");
 
         AuthUser user{};
@@ -173,9 +261,9 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         {
             auto lock = db.lock();
             Statement q(db,
-                        "SELECT id, username, email, role, password_hash FROM users "
-                        "WHERE email = ?1 OR username = ?1;");
-            q.bind(1, login);
+                        "SELECT id, name, email, role, password_hash FROM users "
+                        "WHERE email = ?;");
+            q.bind(1, email);
             if (q.step()) {
                 user = AuthUser{q.integer(0), q.text(1), q.text(2), q.text(3)};
                 stored_hash = q.text(4);
@@ -219,19 +307,21 @@ void register_user_routes(httplib::Server& svr, Database& db) {
 
         auto lock = db.lock();
         {
-            Statement p(db, "SELECT name, birth_date, phone_number, location FROM profiles WHERE user_id = ?;");
+            Statement p(db, "SELECT birth_date, phone_number, location, picture_path FROM profiles WHERE user_id = ?;");
             p.bind(1, user->id);
             if (p.step()) {
-                out["profile"] = json{{"name", p.text(0)},
-                                      {"birth_date", text_or_null(p, 1)},
-                                      {"phone_number", text_or_null(p, 2)},
-                                      {"location", text_or_null(p, 3)}};
+                out["profile"] = json{
+                                      {"birth_date", text_or_null(p, 0)},
+                                      {"phone_number", text_or_null(p, 1)},
+                                      {"location", text_or_null(p, 2)},
+                                      {"picture_path", text_or_null(p, 3)}};
             }
         }
         if (user->role == "applicant") {
-            Statement a(db, "SELECT preferred_job FROM applicants WHERE user_id = ?;");
+            Statement a(db, "SELECT preferred_job, resume_path FROM applicants WHERE user_id = ?;");
             a.bind(1, user->id);
-            if (a.step()) out["applicant"] = json{{"preferred_job", text_or_null(a, 0)}};
+            if (a.step()) out["applicant"] = json{{"preferred_job", text_or_null(a, 0)},
+                                                   {"resume_path", text_or_null(a, 1)}};
         } else {
             Statement e(db, "SELECT company_name, company_location FROM employers WHERE user_id = ?;");
             e.bind(1, user->id);
@@ -272,13 +362,24 @@ void register_user_routes(httplib::Server& svr, Database& db) {
 
         auto lock = db.lock();
         Transaction tx(db);
+        // Update the user's name in the users table.
+        if (name) {
+            Statement u(db, "UPDATE users SET name = ? WHERE id = ?;");
+            u.bind(1, *name).bind(2, user->id).run();
+        }
+
+        // Update the remaining profile information.
         {
             Statement p(db,
-                        "UPDATE profiles SET name = COALESCE(?1, name), birth_date = COALESCE(?2, birth_date), "
-                        "phone_number = COALESCE(?3, phone_number), location = COALESCE(?4, location) "
-                        "WHERE user_id = ?5;");
-            p.bind_opt(1, name).bind_opt(2, birth_date).bind_opt(3, phone_number).bind_opt(4, location);
-            p.bind(5, user->id).run();
+                        "UPDATE profiles SET birth_date = COALESCE(?1, birth_date), "
+                        "phone_number = COALESCE(?2, phone_number), "
+                        "location = COALESCE(?3, location) "
+                        "WHERE user_id = ?4;");
+            p.bind_opt(1, birth_date)
+                .bind_opt(2, phone_number)
+                .bind_opt(3, location)
+                .bind(4, user->id)
+                .run();
         }
         if (user->role == "applicant") {
             Statement a(db, "UPDATE applicants SET preferred_job = COALESCE(?1, preferred_job) WHERE user_id = ?2;");
@@ -292,5 +393,116 @@ void register_user_routes(httplib::Server& svr, Database& db) {
         tx.commit();
 
         reply(res, 200, json{{"message", "Profile updated"}});
+    });
+
+    // Upload or replace the authenticated user's profile picture.
+    svr.Post("/api/profile/picture", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_user(db, req, res);
+        if (!user) return;
+        if (!req.is_multipart_form_data() || !req.has_file("file"))
+            return reply_error(res, 400, "Choose an image file to upload");
+        const auto file = req.get_file_value("file");
+        if (file.content.empty() || file.content.size() > kMaxPictureBytes)
+            return reply_error(res, 400, "Profile pictures must be smaller than 2 MB");
+
+        std::string extension = lowercase(std::filesystem::path(file.filename).extension().string());
+        if (!valid_picture(file.content, extension))
+            return reply_error(res, 400, "Profile pictures must be valid PNG, JPG, or JPEG images");
+
+        const std::string relative_path = "uploads/pictures/" + std::to_string(user->id) + "_" + random_suffix() + extension;
+        if (!save_upload(relative_path, file.content)) return reply_error(res, 500, "Could not save profile picture");
+
+        std::string old_path;
+        try {
+            auto lock = db.lock();
+            Statement q(db, "SELECT picture_path FROM profiles WHERE user_id = ?;");
+            q.bind(1, user->id);
+            if (q.step() && !q.is_null(0)) old_path = q.text(0);
+            Statement update(db, "UPDATE profiles SET picture_path = ? WHERE user_id = ?;");
+            update.bind(1, relative_path).bind(2, user->id).run();
+        } catch (...) {
+            std::error_code error;
+            std::filesystem::remove(std::filesystem::path(APP_ROOT) / relative_path, error);
+            throw;
+        }
+        remove_old_upload(old_path, "pictures");
+        reply(res, 200, json{{"message", "Profile picture uploaded"}, {"picture_url", "/api/profile/picture"}});
+    });
+
+    // Upload or replace an applicant's resume.
+    svr.Post("/api/profile/resume", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_role(db, req, res, "applicant");
+        if (!user) return;
+        if (!req.is_multipart_form_data() || !req.has_file("file"))
+            return reply_error(res, 400, "Choose a resume file to upload");
+        const auto file = req.get_file_value("file");
+        if (file.content.empty() || file.content.size() > kMaxResumeBytes)
+            return reply_error(res, 400, "Resumes must be smaller than 5 MB");
+
+        const std::string extension = lowercase(std::filesystem::path(file.filename).extension().string());
+        if (!((extension == ".pdf" && valid_pdf(file.content)) ||
+              (extension == ".docx" && valid_docx(file.content))))
+            return reply_error(res, 400, "Resumes must be valid PDF or DOCX files");
+
+        const std::string relative_path = "uploads/resumes/" + std::to_string(user->id) + "_" + random_suffix() + extension;
+        if (!save_upload(relative_path, file.content)) return reply_error(res, 500, "Could not save resume");
+
+        std::string old_path;
+        try {
+            auto lock = db.lock();
+            Statement q(db, "SELECT resume_path FROM applicants WHERE user_id = ?;");
+            q.bind(1, user->id);
+            if (q.step() && !q.is_null(0)) old_path = q.text(0);
+            Statement update(db, "UPDATE applicants SET resume_path = ? WHERE user_id = ?;");
+            update.bind(1, relative_path).bind(2, user->id).run();
+        } catch (...) {
+            std::error_code error;
+            std::filesystem::remove(std::filesystem::path(APP_ROOT) / relative_path, error);
+            throw;
+        }
+        remove_old_upload(old_path, "resumes");
+        reply(res, 200, json{{"message", "Resume uploaded"}, {"resume_url", "/api/profile/resume"}});
+    });
+
+    // Authenticated file retrieval keeps private resumes out of the public web directory.
+    svr.Get("/api/profile/picture", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_user(db, req, res);
+        if (user) send_stored_file(db, *user, res, "pictures", false);
+    });
+    svr.Get("/api/profile/resume", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_role(db, req, res, "applicant");
+        if (user) send_stored_file(db, *user, res, "resumes", true);
+    });
+
+    // Remove the current user's stored file and clear its database path.
+    svr.Delete("/api/profile/picture", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_user(db, req, res);
+        if (!user) return;
+        std::string old_path;
+        {
+            auto lock = db.lock();
+            Statement q(db, "SELECT picture_path FROM profiles WHERE user_id = ?;");
+            q.bind(1, user->id);
+            if (q.step() && !q.is_null(0)) old_path = q.text(0);
+            Statement update(db, "UPDATE profiles SET picture_path = NULL WHERE user_id = ?;");
+            update.bind(1, user->id).run();
+        }
+        remove_old_upload(old_path, "pictures");
+        reply(res, 200, json{{"message", "Profile picture removed"}});
+    });
+    svr.Delete("/api/profile/resume", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_role(db, req, res, "applicant");
+        if (!user) return;
+        std::string old_path;
+        {
+            auto lock = db.lock();
+            Statement q(db, "SELECT resume_path FROM applicants WHERE user_id = ?;");
+            q.bind(1, user->id);
+            if (q.step() && !q.is_null(0)) old_path = q.text(0);
+            Statement update(db, "UPDATE applicants SET resume_path = NULL WHERE user_id = ?;");
+            update.bind(1, user->id).run();
+        }
+        remove_old_upload(old_path, "resumes");
+        reply(res, 200, json{{"message", "Resume removed"}});
     });
 }

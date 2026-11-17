@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - Profile</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/profile.js" defer></script>
+</head>
+<body class="home-page">
+  <header>
+    <a class="brand" href="/home.html">Youth Jobs</a>
+    <a class="button button-secondary" href="/home.html">Back to Home</a>
+  </header>
+
+  <main class="home-main profile-main">
+    <section class="home-hero profile-hero">
+      <p class="home-eyebrow">ACCOUNT PROFILE</p>
+      <h1>My Profile</h1>
+      <p class="home-description">Manage your profile picture and application resume.</p>
+
+      <p id="profileMessage" class="message" role="status" aria-live="polite"></p>
+
+      <section class="profile-upload-section" aria-labelledby="pictureHeading">
+        <div class="profile-avatar-wrap">
+          <img id="profilePicture" class="profile-avatar" alt="Your profile picture" hidden>
+          <div id="profilePictureFallback" class="profile-avatar-fallback" aria-hidden="true">?</div>
+        </div>
+        <div class="profile-upload-details">
+          <h2 id="pictureHeading">Profile picture</h2>
+          <p>Upload a PNG, JPG, or JPEG image. Maximum file size: 2 MB.</p>
+          <div class="profile-actions">
+            <label class="button button-primary" for="pictureFile">Choose picture</label>
+            <input id="pictureFile" class="visually-hidden" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+            <button id="removePictureButton" class="button button-secondary" type="button" hidden>Remove picture</button>
+          </div>
+          <p id="pictureFileName" class="profile-file-name">No picture selected.</p>
+        </div>
+      </section>
+
+      <section id="resumeSection" class="profile-upload-section" aria-labelledby="resumeHeading" hidden>
+        <div class="resume-icon" aria-hidden="true">PDF</div>
+        <div class="profile-upload-details">
+          <h2 id="resumeHeading">Resume</h2>
+          <p>Upload a PDF or DOCX resume. Maximum file size: 5 MB.</p>
+          <div class="profile-actions">
+            <label class="button button-primary" for="resumeFile">Choose resume</label>
+            <input id="resumeFile" class="visually-hidden" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <button id="downloadResumeButton" class="button button-secondary" type="button" hidden>Download current resume</button>
+            <button id="removeResumeButton" class="button button-secondary" type="button" hidden>Remove resume</button>
+          </div>
+          <p id="resumeFileName" class="profile-file-name">No resume uploaded.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+</body>
+</html>
