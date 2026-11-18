@@ -68,6 +68,12 @@ header {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
+.home-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .brand {
   margin-right: auto;
   color: var(--primary);
@@ -151,6 +157,10 @@ button:disabled {
 
 #backButton {
   margin-right: 18px;
+}
+
+a.button {
+  text-decoration: none;
 }
 
 /* 5. Shared form controls and status messages */

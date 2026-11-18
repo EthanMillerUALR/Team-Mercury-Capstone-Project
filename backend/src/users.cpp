@@ -68,7 +68,7 @@ void clear_login_failures(Database& db, const std::string& email_key, const std:
 }
 
 json user_json(const AuthUser& u) {
-    return json{{"id", u.id}, {"username", u.username}, {"email", u.email}, {"role", u.role}};
+    return json{{"id", u.id}, {"name", u.name}, {"email", u.email}, {"role", u.role}};
 }
 
 constexpr size_t kMaxResumeBytes = 5 * 1024 * 1024;

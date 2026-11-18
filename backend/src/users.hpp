@@ -4,7 +4,7 @@
 
 struct AuthUser {
     long long id;
-    std::string username;
+    std::string name;
     std::string email;
     std::string role;  // "applicant" or "employer"
 };
