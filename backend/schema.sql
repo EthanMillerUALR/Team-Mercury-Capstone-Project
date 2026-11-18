@@ -67,6 +67,14 @@ CREATE TABLE IF NOT EXISTS applications (
     UNIQUE (applicant_id, job_listing_id)               -- one application per person per job
 );
 
+-- Login throttling. Keys are SHA-256 hashes of normalized email/IP scope values.
+CREATE TABLE IF NOT EXISTS login_rate_limits (
+    scope_key         TEXT PRIMARY KEY,
+    failed_attempts   INTEGER NOT NULL DEFAULT 0,
+    window_started_at TEXT NOT NULL,
+    locked_until      TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user         ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_job_listings_employer ON job_listings(employer_id);
 CREATE INDEX IF NOT EXISTS idx_applications_listing  ON applications(job_listing_id);

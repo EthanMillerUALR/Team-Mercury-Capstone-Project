@@ -51,6 +51,20 @@ void register_listing_routes(httplib::Server& svr, Database& db) {
         reply(res, 200, json{{"listings", items}, {"page", page}});
     });
 
+    // GET /api/my/listings   (employers: only their own listings)
+    svr.Get("/api/my/listings", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_role(db, req, res, "employer");
+        if (!user) return;
+
+        auto lock = db.lock();
+        Statement st(db, std::string(kListingSelect) +
+                         "WHERE l.employer_id = ? ORDER BY l.created_at DESC, l.id DESC;");
+        st.bind(1, user->id);
+        json items = json::array();
+        while (st.step()) items.push_back(listing_json(st));
+        reply(res, 200, json{{"listings", items}});
+    });
+
     // GET /api/listings/<id>   (public)
     svr.Get(R"(/api/listings/(\d+))", [&db](const httplib::Request& req, httplib::Response& res) {
         const long long id = path_id(req);

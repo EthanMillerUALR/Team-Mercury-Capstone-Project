@@ -614,3 +614,105 @@ body.jobs-page-body > main {
     font-size: 25px;
   }
 }
+
+.profile-main {
+  max-width: 900px;
+}
+
+.profile-hero {
+  text-align: left;
+}
+
+.profile-upload-section {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.profile-avatar-wrap {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+}
+
+.profile-avatar,
+.profile-avatar-fallback {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: #244b3b;
+  color: #f0c75e;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.profile-upload-details {
+  min-width: 0;
+}
+
+.profile-upload-details h2 {
+  margin: 0 0 0.45rem;
+}
+
+.profile-upload-details p {
+  margin: 0.35rem 0 0.9rem;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.profile-file-name {
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.resume-icon {
+  display: grid;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 92px;
+  place-items: center;
+  border-radius: 10px;
+  background: #244b3b;
+  color: #f0c75e;
+  font-weight: 800;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .profile-upload-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

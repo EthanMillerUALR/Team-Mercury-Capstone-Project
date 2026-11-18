@@ -3,6 +3,10 @@
 #include "listings.hpp"
 #include "users.hpp"
 
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+
 void register_application_routes(httplib::Server& svr, Database& db) {
     // POST /api/listings/<id>/apply   (applicants)
     svr.Post(R"(/api/listings/(\d+)/apply)", [&db](const httplib::Request& req, httplib::Response& res) {
@@ -61,7 +65,7 @@ void register_application_routes(httplib::Server& svr, Database& db) {
         if (*owner != user->id) return reply_error(res, 403, "You can only view applicants for your own listings");
 
         Statement st(db,
-                     "SELECT a.id, a.status, a.applied_at, ap.user_id, p.name, u.email, ap.preferred_job "
+                     "SELECT a.id, a.status, a.applied_at, ap.user_id, p.name, u.email, ap.preferred_job, ap.resume_path "
                      "FROM applications a "
                      "JOIN applicants ap ON ap.user_id = a.applicant_id "
                      "JOIN profiles p ON p.user_id = a.applicant_id "
@@ -77,9 +81,56 @@ void register_application_routes(httplib::Server& svr, Database& db) {
                                  {"applicant_id", st.integer(3)},
                                  {"name", st.text(4)},
                                  {"email", st.text(5)},
-                                 {"preferred_job", text_or_null(st, 6)}});
+                                 {"preferred_job", text_or_null(st, 6)},
+                                 {"has_resume", !st.is_null(7)},
+                                 {"resume_url", st.is_null(7) ? json(nullptr) : json("/api/applications/" + std::to_string(st.integer(0)) + "/resume")}});
         }
         reply(res, 200, json{{"applications", items}});
+    });
+
+    // GET /api/applications/<id>/resume
+    // Only the employer who owns the job listing associated with this application
+    // may download the applicant's private resume.
+    svr.Get(R"(/api/applications/(\d+)/resume)", [&db](const httplib::Request& req, httplib::Response& res) {
+        auto user = require_role(db, req, res, "employer");
+        if (!user) return;
+
+        const long long application_id = path_id(req);
+        std::string resume_path;
+        {
+            auto lock = db.lock();
+            Statement q(db,
+                        "SELECT l.employer_id, ap.resume_path "
+                        "FROM applications a "
+                        "JOIN job_listings l ON l.id = a.job_listing_id "
+                        "JOIN applicants ap ON ap.user_id = a.applicant_id "
+                        "WHERE a.id = ?;");
+            q.bind(1, application_id);
+            if (!q.step()) return reply_error(res, 404, "Application not found");
+            if (q.integer(0) != user->id)
+                return reply_error(res, 403, "You can only access resumes for your own listings");
+            if (!q.is_null(1)) resume_path = q.text(1);
+        }
+
+        const std::string prefix = "uploads/resumes/";
+        if (resume_path.rfind(prefix, 0) != 0 || resume_path.find("..") != std::string::npos)
+            return reply_error(res, 404, "Resume not found");
+
+        const std::filesystem::path full_path = std::filesystem::path(APP_ROOT) / resume_path;
+        std::ifstream input(full_path, std::ios::binary);
+        if (!input) return reply_error(res, 404, "Resume not found");
+
+        const std::string contents((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+        const std::string extension = full_path.extension().string();
+        std::string content_type = "application/octet-stream";
+        if (extension == ".pdf") content_type = "application/pdf";
+        else if (extension == ".docx")
+            content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+        res.set_content(contents, content_type);
+        res.set_header("Content-Disposition", "attachment; filename=\"applicant-resume" + extension + "\"");
+        res.set_header("Cache-Control", "private, no-store");
+        res.set_header("X-Content-Type-Options", "nosniff");
     });
 
     // PUT /api/applications/<id>/status   (the employer who owns the listing)

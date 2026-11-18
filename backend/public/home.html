@@ -11,41 +11,63 @@
 
 <body class="home-page">
   <header>
+  <div class="home-header-left">
     <a class="brand" href="/home.html">Youth Jobs</a>
-    <button id="backButton" class="button button-secondary" type="button">
-      Back to Login
-    </button>
-  </header>
+
+    <a class="button button-secondary" href="/profile.html">
+      Profile
+    </a>
+  </div>
+
+  <button id="backButton" class="button button-secondary" type="button">
+    Back to Login
+  </button>
+</header>
 
   <main class="home-main">
     <section class="home-hero">
-      <p class="home-eyebrow">WORK IN PROGRESS</p>
-      <h1>Placeholder Home Screen.</h1>
-      <p class="home-description">
-        Will eventually be split into two different home screens for employers and applicants. This will probably end up being worked on as the applicant home screen.
+      <p class="home-eyebrow">YOUR DASHBOARD</p>
+      <h1 id="homeHeading">Welcome to Youth Jobs!</h1>
+      <p id="homeDescription" class="home-description">
+        Your account dashboard.
       </p>
 
-      <a class="button button-primary home-cta" href="#opportunities">
-        Test Button For Page Movement &rarr;
-      </a>
-
       <div class="home-account">
+        <h2>Account Information</h2>
+        <p id="homeName"></p>
         <p id="homeEmail"></p>
+        <p id="homeRole"></p>
         <p id="homeId"></p>
+      </div>
+
+      <div class="home-account" id="profileInformation" hidden>
+        <h2>Profile Information</h2>
+
+        <div id="applicantProfile" hidden>
+          <p id="homeBirthDate"></p>
+          <p id="homePhone"></p>
+          <p id="homeLocation"></p>
+          <p id="homePreferredJob"></p>
+        </div>
+
+        <div id="employerProfile" hidden>
+          <p id="homeCompany"></p>
+          <p id="homeCompanyLocation"></p>
+        </div>
       </div>
     </section>
 
-    <section class="home-section" id="opportunities">
-      <h2>Test Articles</h2>
+    <section class="home-section" id="applicantDashboard" hidden>
+      <h2>Applicant Dashboard</h2>
       <p class="home-section-description">
-        Mockup articles to be used as links for different pages.
+        Find opportunities, explore career resources, and keep track of your applications.
       </p>
 
       <div class="home-feature-grid">
         <article class="home-feature-card">
-          <h3>Job List Page</h3>
+          <h3>Browse Jobs</h3>
           <p>
-            Testing for page of a job list. Job list was made in the main.cpp back end, and isnt connected to anything else other than this, so it hopefully shouldnt break anything.
+            Explore available job listings and find opportunities that match your interests.
           </p>
           <a href="/jobs.html">Browse Jobs &rarr;</a>
         </article>
@@ -53,17 +75,52 @@
         <article class="home-feature-card">
           <h3>Career Resources</h3>
           <p>
-            Will eventually be used to look over resume, possibly make changes if we decide the resume is text instead of an image.
+            Explore resources to help with resumes, interviews, and career preparation.
           </p>
           <a href="/resources.html">Explore Resources &rarr;</a>
         </article>
 
         <article class="home-feature-card">
-          <h3>To Be Continued</h3>
+          <h3>My Applications</h3>
           <p>
-            Could be a third page we can use when we decide on something. Rule of threes is pretty cool.
+            Keep track of the jobs you've applied for and check their application status.
           </p>
           <span>Coming soon</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-section" id="employerDashboard" hidden>
+      <h2>Employer Dashboard</h2>
+      <p class="home-section-description">
+        Create job opportunities, manage your listings, and review applicants.
+      </p>
+
+      <div class="home-feature-grid">
+        <article class="home-feature-card">
+          <h3>Create a Job Listing</h3>
+          <p>
+            Create a new job listing to let applicants know about an available position.
+          </p>
+          <span>Coming soon</span>
+        </article>
+
+        <article class="home-feature-card">
+          <h3>Manage Job Listings</h3>
+          <p>
+            View and manage the job listings associated with your company.
+          </p>
+          <span>Coming soon</span>
+        </article>
+
+        <article class="home-feature-card employer-review-card">
+          <h3>Review Applications</h3>
+          <p>
+            Review applicants for your job listings and download resumes they have provided.
+          </p>
+          <div id="employerApplications" class="employer-applications" aria-live="polite">
+            Loading your applications...
+          </div>
         </article>
       </div>
     </section>

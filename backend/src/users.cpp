@@ -3,6 +3,10 @@
 #include <sodium.h>
 
 #include <vector>
+#include <array>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 
 namespace {
 
@@ -27,11 +31,40 @@ std::string hash_token(const std::string& token) {
     return to_hex(digest, sizeof digest);
 }
 
-bool valid_username(const std::string& u) {
-    if (u.size() < 3 || u.size() > 30) return false;
-    return std::all_of(u.begin(), u.end(), [](unsigned char c) {
-        return std::islower(c) || std::isdigit(c) || c == '_' || c == '.' || c == '-';
-    });
+std::string login_rate_key(const std::string& scope, const std::string& value) {
+    return hash_token(scope + ":" + value);
+}
+
+bool login_scope_locked(Database& db, const std::string& key) {
+    Statement q(db,
+                "SELECT 1 FROM login_rate_limits "
+                "WHERE scope_key = ? AND locked_until > datetime('now');");
+    q.bind(1, key);
+    return q.step();
+}
+
+void record_login_failure(Database& db, const std::string& key, int max_attempts) {
+    Statement q(db,
+                "INSERT INTO login_rate_limits "
+                "(scope_key, failed_attempts, window_started_at, locked_until) "
+                "VALUES (?, 1, datetime('now'), NULL) "
+                "ON CONFLICT(scope_key) DO UPDATE SET "
+                "failed_attempts = CASE "
+                "  WHEN window_started_at <= datetime('now', '-15 minutes') THEN 1 "
+                "  ELSE failed_attempts + 1 END, "
+                "window_started_at = CASE "
+                "  WHEN window_started_at <= datetime('now', '-15 minutes') THEN datetime('now') "
+                "  ELSE window_started_at END, "
+                "locked_until = CASE "
+                "  WHEN (CASE WHEN window_started_at <= datetime('now', '-15 minutes') "
+                "             THEN 1 ELSE failed_attempts + 1 END) >= ? "
+                "  THEN datetime('now', '+15 minutes') ELSE NULL END;");
+    q.bind(1, key).bind(2, static_cast<long long>(max_attempts)).run();
+}
+
+void clear_login_failures(Database& db, const std::string& email_key, const std::string& ip_key) {
+    Statement q(db, "DELETE FROM login_rate_limits WHERE scope_key IN (?, ?);");
+    q.bind(1, email_key).bind(2, ip_key).run();
 }
 
 json user_json(const AuthUser& u) {
@@ -248,18 +281,40 @@ void register_user_routes(httplib::Server& svr, Database& db) {
 
     // POST /api/login
     // body: email and password
+    // Five failures per email or 25 failures per client IP in 15 minutes
+    // trigger a 15-minute lockout.
     svr.Post("/api/login", [&db](const httplib::Request& req, httplib::Response& res) {
         json body;
         if (!parse_body(req, res, body)) return;
 
         const std::string email = lowercase(trim(str_field(body, "email")));
         const std::string password = str_field(body, "password");
+        std::string client_ip = req.remote_addr.empty() ? "unknown" : req.remote_addr;
+        if (client_ip == "127.0.0.1" || client_ip == "::1") {
+            const std::string forwarded_for = req.get_header_value("X-Forwarded-For");
+            if (!forwarded_for.empty()) {
+                const size_t last_address = forwarded_for.rfind(',');
+                const std::string forwarded_ip = trim(forwarded_for.substr(
+                    last_address == std::string::npos ? 0 : last_address + 1));
+                if (!forwarded_ip.empty()) client_ip = forwarded_ip;
+            }
+        }
+        const bool has_distinct_client_ip = client_ip != "unknown" &&
+            client_ip != "127.0.0.1" && client_ip != "::1";
+        const std::string email_key = login_rate_key("email", email);
+        const std::string ip_key = login_rate_key("ip", client_ip);
 
         AuthUser user{};
         std::string stored_hash;
         bool found = false;
         {
             auto lock = db.lock();
+            if (login_scope_locked(db, email_key) ||
+                (has_distinct_client_ip && login_scope_locked(db, ip_key))) {
+                res.set_header("Retry-After", "900");
+                return reply_error(res, 429, "Too many login attempts. Try again in 15 minutes.");
+            }
+
             Statement q(db,
                         "SELECT id, name, email, role, password_hash FROM users "
                         "WHERE email = ?;");
@@ -271,21 +326,36 @@ void register_user_routes(httplib::Server& svr, Database& db) {
             }
         }
 
-        if (!found || crypto_pwhash_str_verify(stored_hash.c_str(), password.c_str(), password.size()) != 0) {
+        const bool password_valid = found &&
+            crypto_pwhash_str_verify(stored_hash.c_str(), password.c_str(), password.size()) == 0;
+        if (!password_valid) {
+            auto lock = db.lock();
+            record_login_failure(db, email_key, 5);
+            // If no distinct client address is available (for example, local development),
+            // skip the IP bucket rather than rate-limit every visitor together.
+            if (has_distinct_client_ip) record_login_failure(db, ip_key, 25);
+            // Report a lockout immediately when this failure reaches either threshold.
+            if (login_scope_locked(db, email_key) ||
+                (has_distinct_client_ip && login_scope_locked(db, ip_key))) {
+                res.set_header("Retry-After", "900");
+                return reply_error(res, 429, "Too many login attempts. Try again in 15 minutes.");
+            }
             return reply_error(res, 401, "Invalid login or password");
         }
 
         const std::string token = new_token();
         {
             auto lock = db.lock();
+            clear_login_failures(db, email_key, ip_key);
             db.exec("DELETE FROM sessions WHERE expires_at <= datetime('now');");  // tidy up old sessions
-            Statement s(db, std::string("INSERT INTO sessions (token_hash, user_id, expires_at) "
-                                        "VALUES (?, ?, datetime('now', '") + kSessionLength + "'));");
+            Statement s(db, std::string("INSERT INTO sessions (token_hash, user_id, expires_at) ")
+                            + "VALUES (?, ?, datetime('now', '" + kSessionLength + "'));" );
             s.bind(1, hash_token(token)).bind(2, user.id).run();
         }
 
         reply(res, 200, json{{"token", token}, {"user", user_json(user)}});
     });
+
 
     // POST /api/logout
     svr.Post("/api/logout", [&db](const httplib::Request& req, httplib::Response& res) {
