@@ -68,10 +68,45 @@ header {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
-.home-header-left {
+.home-header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: #e5e7eb;
+  background: #2b3038;
+  border: 1px solid #4b535e;
+  border-radius: 50%;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.profile-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.profile-link:hover,
+.profile-link[aria-current="page"] {
+  color: var(--primary);
+  background: #363d47;
+  border-color: var(--primary);
 }
 
 .brand {
@@ -390,6 +425,57 @@ main {
   text-decoration: underline;
 }
 
+.profile-form {
+  max-width: 760px;
+}
+
+.profile-panel {
+  padding: 8px 28px 28px;
+  background: var(--card);
+  border: 1px solid #353b44;
+  border-radius: 14px;
+}
+
+.profile-panel h2 {
+  margin: 28px 0 4px;
+  font-size: 20px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+
+.profile-grid .full {
+  grid-column: 1 / -1;
+}
+
+input[readonly] {
+  color: var(--muted);
+  background: #14171c;
+  cursor: default;
+}
+
+input[readonly]:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+.profile-actions {
+  display: flex;
+  margin-top: 28px;
+}
+
+.profile-actions .button {
+  min-width: 160px;
+  padding: 13px 18px;
+}
+
 /* 8. Job search page */
 body.jobs-page-body {
   width: 100%;
@@ -588,8 +674,13 @@ body.jobs-page-body > main {
     padding: 45px 24px;
   }
 
-  .home-feature-grid {
+  .home-feature-grid,
+  .profile-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-panel {
+    padding: 4px 20px 22px;
   }
 
   .home-footer {
