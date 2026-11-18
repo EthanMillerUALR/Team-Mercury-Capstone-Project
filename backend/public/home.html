@@ -57,7 +57,6 @@
       </div>
     </section>
 
-    <!-- Applicant dashboard -->
     <section class="home-section" id="applicantDashboard" hidden>
       <h2>Applicant Dashboard</h2>
       <p class="home-section-description">
@@ -91,7 +90,6 @@
       </div>
     </section>
 
-    <!-- Employer dashboard -->
     <section class="home-section" id="employerDashboard" hidden>
       <h2>Employer Dashboard</h2>
       <p class="home-section-description">
@@ -115,12 +113,14 @@
           <span>Coming soon</span>
         </article>
 
-        <article class="home-feature-card">
+        <article class="home-feature-card employer-review-card">
           <h3>Review Applications</h3>
           <p>
-            Review applications submitted by people interested in your job listings.
+            Review applicants for your job listings and download resumes they have provided.
           </p>
-          <span>Coming soon</span>
+          <div id="employerApplications" class="employer-applications" aria-live="polite">
+            Loading your applications...
+          </div>
         </article>
       </div>
     </section>
