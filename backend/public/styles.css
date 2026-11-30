@@ -215,14 +215,14 @@ input:focus {
   color: var(--success);
 }
 
-/* 6. Login and welcome cards */
-main {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 68px);
-  padding: 48px 20px;
+/* Login page layout */
+body:not(.home-page):not(.jobs-page-body) main:not(.resources-main):not(.create-listing-main) {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 68px);
+    padding: 48px 20px;
 }
 
 .card {
@@ -796,15 +796,18 @@ body.jobs-page-body > main {
 
 /* Job requirements */
 .job-credentials {
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: #f9fafb;
+    margin-top: 15px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--text);
 }
 
+.job-credentials strong,
 .job-credentials p {
-  margin-top: 6px;
-  line-height: 1.5;
+    color: var(--text);
+    opacity: 1;
 }
 
 .beginner-filter input[type="checkbox"] {
@@ -911,7 +914,7 @@ body.jobs-page-body > main {
 }
 
 .resource-section a:hover {
-  color: var(--hover);
+  color: var(--primary-hover);
 }
 
 /* Preferred job filter */
@@ -920,7 +923,6 @@ body.jobs-page-body > main {
   margin: 8px 0;
   border: 1px solid #25a814;
   border-radius: var(--radius);
-  background: white;
 }
 
 .preferred-job-filter label {
@@ -959,4 +961,194 @@ body.jobs-page-body > main {
   margin-top: 10px;
   color: #374151;
   font-size: 0.9rem;
+}
+
+/* Create Job Listing page */
+
+.create-listing-main {
+  width: min(800px, 92%);
+  margin: 50px auto;
+}
+
+.create-listing-intro {
+  margin-bottom: 30px;
+}
+
+.create-listing-intro p {
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.listing-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.listing-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listing-form-group label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.listing-form-group input,
+.listing-form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.listing-form-group textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.listing-form-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.listing-form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#listingMessage {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.create-listing-main {
+    display: block;
+    flex: 1;
+    width: min(800px, 92%);
+    margin: 50px auto;
+    padding: 0;
+}
+
+/* Employer My Listings page */
+
+.my-listings-main {
+    display: block;
+    flex: 1;
+    width: min(1000px, 92%);
+    margin: 50px auto;
+    padding: 0;
+}
+
+.my-listings-intro {
+    margin-bottom: 35px;
+}
+
+.my-listings-intro p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.my-listings-content {
+    width: 100%;
+}
+
+.my-listings-search {
+    margin-bottom: 30px;
+}
+
+.my-listings-search label {
+    display: block;
+    margin: 0 0 10px;
+}
+
+.my-listings-search input {
+    width: 100%;
+    padding: 13px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+}
+
+.my-listings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.my-listings-heading h2 {
+    margin: 0;
+}
+
+.my-listings-heading p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.my-listings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.my-listing-card {
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.my-listing-card h3 {
+    margin: 0 0 10px;
+    color: var(--white);
+    font-size: 1.25rem;
+}
+
+.my-listing-card p {
+    margin: 8px 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.my-listing-card .my-listing-company {
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.my-listing-card .my-listing-pay {
+    color: var(--text);
+    font-weight: bold;
+}
+
+.my-listing-card .my-listing-description {
+    margin-top: 16px;
+    color: var(--text);
+}
+
+.my-listing-requirements {
+    margin-top: 18px;
+    padding: 14px;
+    background: var(--background);
+    border-radius: var(--radius);
+}
+
+.my-listing-requirements strong {
+    color: var(--text);
+}
+
+.my-listing-requirements p {
+    color: var(--muted);
 }

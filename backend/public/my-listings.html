@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - My Listings</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/my-listings.js" defer></script>
+</head>
+
+<body class="home-page">
+
+  <header>
+    <a class="brand" href="/home.html">Youth Jobs</a>
+    <a class="button button-secondary" href="/home.html">
+      Back to Home
+    </a>
+  </header>
+
+  <main class="my-listings-main">
+
+    <section class="my-listings-intro">
+      <p class="home-eyebrow">EMPLOYER DASHBOARD</p>
+      <h1>My Job Listings</h1>
+      <p>
+        View and search through the positions your company
+        has published on Youth Jobs.
+      </p>
+    </section>
+
+    <section class="my-listings-content">
+
+      <div class="my-listings-search">
+        <label for="listingSearch">Search Your Listings</label>
+        <input
+          type="search"
+          id="listingSearch"
+          placeholder="Search by job title, location, or keyword..."
+        >
+      </div>
+
+      <div class="my-listings-heading">
+        <h2>Your Published Jobs</h2>
+        <p id="listingCount">Loading listings...</p>
+      </div>
+
+      <div id="listingMessage" role="status" aria-live="polite"></div>
+
+      <div id="myListings" class="my-listings-container"></div>
+
+    </section>
+
+  </main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+
+</body>
+</html>
