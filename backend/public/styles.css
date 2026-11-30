@@ -726,3 +726,237 @@ body.jobs-page-body > main {
 [hidden] {
   display: none !important;
 }
+
+/* Search control spacing */
+.search-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-controls input[type="search"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+}
+
+.search-controls > label {
+  font-weight: 600;
+}
+
+/* Beginner filter */
+.beginner-filter {
+  padding: 14px;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius);
+  background: #f0fdf4;
+  margin: 8px 0;
+}
+
+.beginner-filter-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.beginner-filter-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 3px 0 0;
+}
+
+.beginner-filter-label span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+/* Beginner badge on job cards */
+.beginner-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Pay display */
+.job-pay {
+  font-weight: 700;
+}
+
+/* Job requirements */
+.job-credentials {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: #f9fafb;
+}
+
+.job-credentials p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.beginner-filter input[type="checkbox"] {
+  width: auto;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.beginner-filter-label strong {
+  color: #166534;
+}
+
+.beginner-filter-label small {
+  color: #374151;
+  opacity: 1;
+  line-height: 1.5;
+}
+
+/* Improve readability of job requirements */
+.job-credentials {
+  background: #f9fafb;
+  color: #1f2937;
+}
+
+.job-credentials strong {
+  color: #1f2937;
+  opacity: 1;
+}
+
+.job-credentials p {
+  color: #374151;
+  opacity: 1;
+  line-height: 1.5;
+}
+
+
+/* Career Resources page */
+
+.resources-main {
+  display: block;
+  width: min(850px, 92%);
+  margin: 50px auto;
+}
+
+.resources-intro {
+  display: block;
+  margin-bottom: 35px;
+}
+
+.resources-intro h1 {
+  margin-bottom: 12px;
+}
+
+.resources-intro p {
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* Single vertical column */
+.resources-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0;
+}
+
+/* Individual topics */
+.resource-section {
+  display: block;
+  width: 100%;
+  padding: 25px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--primary);
+  border-radius: 0;
+}
+
+/* First section gets a little less top spacing */
+.resource-section:first-child {
+  padding-top: 0;
+}
+
+/* Last section does not need a divider */
+.resource-section:last-child {
+  border-bottom: none;
+}
+
+.resource-section h2 {
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.resource-section p {
+  margin: 0 0 15px;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.resource-section a {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.resource-section a:hover {
+  color: var(--hover);
+}
+
+/* Preferred job filter */
+.preferred-job-filter {
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #25a814;
+  border-radius: var(--radius);
+  background: white;
+}
+
+.preferred-job-filter label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.preferred-job-filter input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 3px 0 0;
+}
+
+.preferred-job-filter label span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.preferred-job-filter strong {
+  color: #166534;
+}
+
+.preferred-job-filter small {
+  color: #374151;
+  opacity: 1;
+  line-height: 1.5;
+}
+
+#preferredJobMessage {
+  margin-top: 10px;
+  color: #374151;
+  font-size: 0.9rem;
+}
