@@ -11,3 +11,8 @@ As an example:
 - Expanded on and provided more detail to the Front End Login page. 
 - Added a system in the new app.js that allows for dynamic use of the page to act as both a login page and register page. 
 - Added a styles.css page that can be used for later front end development.
+
+- December 3rd, 2026
+- Ethan Miller
+- Expanded on Main Page, and updated Job Listings to current system
+- Added new pages to Employer and Applicant Home Page
