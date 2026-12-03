@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - Create Listing</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/create-listing.js" defer></script>
+</head>
+
+<body class="home-page">
+
+  <header>
+    <a class="brand" href="/home.html">Youth Jobs</a>
+    <a class="button button-secondary" href="/home.html">Back to Home</a>
+  </header>
+
+  <main class="create-listing-main">
+
+    <section class="create-listing-intro">
+      <p class="home-eyebrow">EMPLOYER DASHBOARD</p>
+      <h1>Create a Job Listing</h1>
+      <p>
+        Provide information about the position you are offering.
+        Applicants will be able to view your listing through the job search page.
+      </p>
+    </section>
+
+    <form id="listingForm" class="listing-form">
+
+      <div class="listing-form-group">
+        <label for="jobTitle">Job Title *</label>
+        <input
+          type="text"
+          id="jobTitle"
+          maxlength="200"
+          placeholder="Example: Customer Service Associate"
+          required
+        >
+      </div>
+
+      <div class="listing-form-group">
+        <label for="jobDescription">Job Description *</label>
+        <textarea
+          id="jobDescription"
+          rows="7"
+          maxlength="10000"
+          placeholder="Describe the position, responsibilities, and what a typical workday might involve..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="listing-form-group">
+        <label for="jobPay">Pay / Compensation</label>
+        <input
+          type="text"
+          id="jobPay"
+          placeholder="Example: $15 per hour"
+        >
+      </div>
+
+      <div class="listing-form-group">
+        <label for="jobCredentials">Requirements and Qualifications</label>
+        <textarea
+          id="jobCredentials"
+          rows="5"
+          placeholder="List any required skills, education, experience, or certifications..."
+        ></textarea>
+      </div>
+
+      <p class="listing-form-note">
+        Your company's registered location will be displayed automatically.
+      </p>
+
+      <p id="listingMessage" role="status" aria-live="polite"></p>
+
+      <div class="listing-form-actions">
+        <button type="submit" class="button button-primary" id="submitListing">
+          Publish Job Listing
+        </button>
+
+        <a href="/home.html" class="button button-secondary">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+
+  </main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+
+</body>
+</html>

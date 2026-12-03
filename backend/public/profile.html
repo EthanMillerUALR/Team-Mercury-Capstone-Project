@@ -7,51 +7,160 @@
   <link rel="stylesheet" href="/styles.css">
   <script src="/profile.js" defer></script>
 </head>
+
 <body class="home-page">
   <header>
     <a class="brand" href="/home.html">Youth Jobs</a>
-    <a class="button button-secondary" href="/home.html">Back to Home</a>
+
+    <div class="home-header-right">
+      <a class="button button-secondary" href="/home.html">Back to Home</a>
+
+      <a class="profile-link" href="/profile.html" aria-label="Profile" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.25"></circle>
+          <path d="M5.5 19.25c.7-3.15 3.35-5 6.5-5s5.8 1.85 6.5 5"></path>
+        </svg>
+      </a>
+    </div>
   </header>
 
-  <main class="home-main profile-main">
+  <main class="home-main">
     <section class="home-hero profile-hero">
       <p class="home-eyebrow">ACCOUNT PROFILE</p>
-      <h1>My Profile</h1>
-      <p class="home-description">Manage your profile picture and application resume.</p>
+      <h1 id="profileHeading">My Profile</h1>
+      <p class="home-description">
+        Update your details, photo, and resume so employers and applicants
+        can learn more about you.
+      </p>
+
+      <div id="profileCompleteness" class="profile-completeness" hidden>
+        <div class="profile-completeness-top">
+          <span id="completenessLabel">Profile completeness</span>
+          <strong id="completenessCount">0/7</strong>
+        </div>
+        <div class="profile-completeness-track" aria-hidden="true">
+          <div id="completenessBar" class="profile-completeness-bar"></div>
+        </div>
+      </div>
 
       <p id="profileMessage" class="message" role="status" aria-live="polite"></p>
+    </section>
 
-      <section class="profile-upload-section" aria-labelledby="pictureHeading">
-        <div class="profile-avatar-wrap">
-          <img id="profilePicture" class="profile-avatar" alt="Your profile picture" hidden>
-          <div id="profilePictureFallback" class="profile-avatar-fallback" aria-hidden="true">?</div>
-        </div>
-        <div class="profile-upload-details">
-          <h2 id="pictureHeading">Profile picture</h2>
-          <p>Upload a PNG, JPG, or JPEG image. Maximum file size: 2 MB.</p>
-          <div class="profile-actions">
-            <label class="button button-primary" for="pictureFile">Choose picture</label>
-            <input id="pictureFile" class="visually-hidden" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
-            <button id="removePictureButton" class="button button-secondary" type="button" hidden>Remove picture</button>
-          </div>
-          <p id="pictureFileName" class="profile-file-name">No picture selected.</p>
-        </div>
-      </section>
+    <section class="home-section profile-body">
+      <p id="profileStatus" class="home-section-description">Loading your profile...</p>
 
-      <section id="resumeSection" class="profile-upload-section" aria-labelledby="resumeHeading" hidden>
-        <div class="resume-icon" aria-hidden="true">PDF</div>
-        <div class="profile-upload-details">
-          <h2 id="resumeHeading">Resume</h2>
-          <p>Upload a PDF or DOCX resume. Maximum file size: 5 MB.</p>
-          <div class="profile-actions">
-            <label class="button button-primary" for="resumeFile">Choose resume</label>
-            <input id="resumeFile" class="visually-hidden" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-            <button id="downloadResumeButton" class="button button-secondary" type="button" hidden>Download current resume</button>
-            <button id="removeResumeButton" class="button button-secondary" type="button" hidden>Remove resume</button>
+      <div id="profileContent" hidden>
+        <section class="profile-upload-section" aria-labelledby="pictureHeading">
+          <div class="profile-avatar-wrap">
+            <img id="profilePicture" class="profile-avatar" alt="Your profile picture" hidden>
+            <div id="profilePictureFallback" class="profile-avatar-fallback" aria-hidden="true">?</div>
           </div>
-          <p id="resumeFileName" class="profile-file-name">No resume uploaded.</p>
-        </div>
-      </section>
+          <div class="profile-upload-details">
+            <h2 id="pictureHeading">Profile picture</h2>
+            <p>Upload a PNG, JPG, or JPEG image. Maximum file size: 2 MB.</p>
+            <div class="profile-actions">
+              <label class="button button-primary" for="pictureFile">Choose picture</label>
+              <input id="pictureFile" class="visually-hidden" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+              <button id="removePictureButton" class="button button-secondary" type="button" hidden>Remove picture</button>
+            </div>
+            <p id="pictureFileName" class="profile-file-name">No picture selected.</p>
+          </div>
+        </section>
+
+        <form id="profileForm" class="profile-form">
+          <div class="profile-panel">
+            <h2>Account</h2>
+            <div class="profile-grid">
+              <div>
+                <label for="name">Full Name</label>
+                <input id="name" type="text" maxlength="100" autocomplete="name" required>
+              </div>
+
+              <div>
+                <label for="email">Email Address</label>
+                <input id="email" type="email" readonly>
+                <p class="hint">Email is used to sign in and cannot be changed here.</p>
+              </div>
+
+              <div class="full">
+                <label for="role">Account Type</label>
+                <input id="role" type="text" readonly>
+              </div>
+            </div>
+
+            <h2>Contact</h2>
+            <div class="profile-grid">
+              <div>
+                <label for="phone">Phone Number</label>
+                <input id="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Optional">
+              </div>
+
+              <div>
+                <label for="location">Location</label>
+                <input id="location" type="text" maxlength="100" autocomplete="address-level2" placeholder="City or area">
+              </div>
+
+              <div>
+                <label for="birthDate">Birth Date</label>
+                <input id="birthDate" type="date">
+                <p class="hint">Optional. Leave blank if you prefer not to share it.</p>
+              </div>
+            </div>
+
+            <div id="applicantFields" hidden>
+              <h2>Job Preferences</h2>
+              <div class="profile-grid">
+                <div class="full">
+                  <label for="preferredJob">Preferred Job</label>
+                  <input id="preferredJob" type="text" maxlength="100" placeholder="The kind of work you want">
+                </div>
+              </div>
+            </div>
+
+            <div id="employerFields" hidden>
+              <h2>Company</h2>
+              <div class="profile-grid">
+                <div>
+                  <label for="companyName">Company Name</label>
+                  <input id="companyName" type="text" maxlength="100">
+                </div>
+
+                <div>
+                  <label for="companyLocation">Company Location</label>
+                  <input id="companyLocation" type="text" maxlength="100" placeholder="City or area">
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-form-actions">
+              <button id="saveButton" class="button button-primary" type="submit">
+                Save changes
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <section id="resumeSection" class="profile-upload-section" aria-labelledby="resumeHeading" hidden>
+          <div class="resume-icon" aria-hidden="true">PDF</div>
+          <div class="profile-upload-details">
+            <h2 id="resumeHeading">Resume</h2>
+            <p>Upload a PDF or DOCX resume. Maximum file size: 5 MB.</p>
+            <div class="profile-actions">
+              <label class="button button-primary" for="resumeFile">Choose resume</label>
+              <input id="resumeFile" class="visually-hidden" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+              <button id="downloadResumeButton" class="button button-secondary" type="button" hidden>Download current resume</button>
+              <button id="removeResumeButton" class="button button-secondary" type="button" hidden>Remove resume</button>
+            </div>
+            <p id="resumeFileName" class="profile-file-name">No resume uploaded.</p>
+          </div>
+        </section>
+
+        <section id="activitySection" class="profile-activity" hidden>
+          <h2 id="activityHeading">Recent activity</h2>
+          <p id="activityDescription" class="home-section-description"></p>
+          <div id="activityList" class="profile-activity-list"></div>
+        </section>
+      </div>
     </section>
   </main>
 

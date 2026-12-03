@@ -20,28 +20,63 @@
 
     <!-- Left column: search controls -->
     <section class="job-search-panel">
-      <p class="section-label">WORK IN PROGRESS</p>
-      <h1>Job Search</h1>
+      <p class="section-label">FIND YOUR NEXT OPPORTUNITY</p>
+      <h1>Find a Job</h1>
       <p class="search-description">
-        Testing for a job search function, will be used for help in looking through job list.
+        Explore opportunities, find a starting point, and discover jobs
+        that match your interests.
       </p>
 
-      <div class="search-controls">
-        <label for="jobSearch">Search jobs</label>
+      <form id="jobSearchForm" class="search-controls">
+
+        <label for="jobSearch">Job title or keyword</label>
         <input
           type="search"
           id="jobSearch"
-          placeholder="Job title or employer..."
+          placeholder="e.g. Barista, cashier, IT..."
         />
 
-        <label for="jobType">Employment type</label>
-        <select id="jobType">
-          <option value="all">All types</option>
-          <option value="Full-time">Full-time</option>
-          <option value="Part-time">Part-time</option>
-          <option value="Seasonal">Seasonal</option>
-        </select>
-      </div>
+        <label for="jobLocation">Location</label>
+        <input
+          type="search"
+          id="jobLocation"
+          placeholder="e.g. Little Rock, AR"
+        />
+
+        <div class="beginner-filter">
+          <label class="beginner-filter-label" for="beginnerFilter">
+            <input
+              type="checkbox"
+              id="beginnerFilter"
+            />
+
+            <span>
+              <strong>Jobs for beginners</strong>
+              <small>
+                Show jobs that welcome applicants with little or no experience.
+              </small>
+            </span>
+          </label>
+        </div>
+
+        <div class="preferred-job-filter">
+          <label>
+            <input type="checkbox" id="preferredJobFilter">
+            <span>
+              <strong>Only show my preferred job</strong>
+              <small>
+                Show listings related to the job saved in your applicant profile.
+              </small>
+            </span>
+          </label>
+          <p id="preferredJobMessage" hidden></p>
+        </div>
+
+        <button type="submit" class="button button-primary">
+          Search Jobs
+        </button>
+
+      </form>
     </section>
 
     <!-- Right column: job listings -->
@@ -67,8 +102,4 @@
     <p>Helping young adults take their next step.</p>
   </footer>
 </body>
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> main
