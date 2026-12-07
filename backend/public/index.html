@@ -47,11 +47,27 @@
         </div>
 
         <div id="roleField" hidden>
-          <label for="role">Account Type</label>
-          <select id="role">
-            <option value="applicant">Job Applicant</option>
-            <option value="employer">Employer</option>
-          </select>
+          <span class="field-label" id="roleLabel">Account Type</span>
+          <div
+            class="role-choice"
+            role="radiogroup"
+            aria-labelledby="roleLabel"
+          >
+            <label class="role-option">
+              <input type="radio" name="role" value="applicant" checked>
+              <span class="role-option-card">
+                <strong>Job Applicant</strong>
+                <small>Looking for work</small>
+              </span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="employer">
+              <span class="role-option-card">
+                <strong>Employer</strong>
+                <small>Hiring young adults</small>
+              </span>
+            </label>
+          </div>
           <p class="hint">Choose the type of account you want to create.</p>
         </div>
 

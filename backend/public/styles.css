@@ -96,14 +96,24 @@ header {
     color 0.2s;
 }
 
-.profile-link svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.profile-link-photo,
+.profile-link-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.profile-link-photo {
+  object-fit: cover;
+}
+
+.profile-link-fallback {
+  display: grid;
+  place-items: center;
+  background: #244b3b;
+  color: #f0c75e;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .profile-link:hover,
@@ -203,7 +213,8 @@ a.button {
 }
 
 /* 5. Shared form controls and status messages */
-label {
+label,
+.field-label {
   display: block;
   margin: 18px 0 8px;
   color: #e5e7eb;
@@ -211,7 +222,8 @@ label {
   font-weight: bold;
 }
 
-input {
+input,
+select {
   width: 100%;
   padding: 13px;
   color: #f9fafb;
@@ -222,11 +234,90 @@ input {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #9aa3b2 50%),
+    linear-gradient(135deg, #9aa3b2 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.role-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.role-option {
+  margin: 0;
+  cursor: pointer;
+}
+
+.role-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.role-option-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 78px;
+  padding: 14px 12px;
+  color: #e5e7eb;
+  background: #171a20;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.role-option-card strong {
+  color: var(--white);
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+
+.role-option-card small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.role-option:hover .role-option-card {
+  border-color: #626c79;
+  background: #1b1f26;
+}
+
+.role-option input:focus-visible + .role-option-card {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(53, 201, 40, 0.15);
+}
+
+.role-option input:checked + .role-option-card {
+  border-color: var(--primary);
+  background: rgba(53, 201, 40, 0.08);
+  box-shadow: 0 0 0 3px rgba(53, 201, 40, 0.12);
+}
+
 input::placeholder {
   color: #78818e;
 }
 
-input:focus {
+input:focus,
+select:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(53, 201, 40, 0.15);
@@ -775,43 +866,6 @@ body.jobs-page-body > main {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.profile-activity {
-  margin-top: 36px;
-}
-
-.profile-activity h2 {
-  margin-bottom: 8px;
-  font-size: 26px;
-}
-
-.profile-activity-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.profile-activity-card {
-  padding: 18px 20px;
-  background: var(--card);
-  border: 1px solid #353b44;
-  border-radius: 14px;
-}
-
-.profile-activity-card h3 {
-  margin: 0 0 6px;
-  color: var(--white);
-  font-size: 17px;
-}
-
-.profile-activity-card p {
-  margin: 4px 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.profile-activity-meta {
-  font-size: 12px !important;
-}
 
 .profile-avatar-wrap {
   flex: 0 0 112px;

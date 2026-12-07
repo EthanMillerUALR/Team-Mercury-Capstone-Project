@@ -7,12 +7,17 @@ const homeButton = document.getElementById("homeButton");
 const authForm = document.getElementById("authForm");
 
 const nameInput = document.getElementById("name");
-const roleInput = document.getElementById("role");
+const roleInputs = document.querySelectorAll('input[name="role"]');
 const companyNameInput = document.getElementById("companyName");
 
 const nameField = document.getElementById("nameField");
 const roleField = document.getElementById("roleField");
 const companyField = document.getElementById("companyField");
+
+function getSelectedRole() {
+  const selected = document.querySelector('input[name="role"]:checked');
+  return selected ? selected.value : "";
+}
 
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
@@ -47,7 +52,6 @@ function setRegistrationFields(visible) {
   roleField.hidden = !visible;
 
   nameInput.required = visible;
-  roleInput.required = visible;
 
   updateCompanyField();
 }
@@ -55,7 +59,7 @@ function setRegistrationFields(visible) {
 
 // Shows the company-name field only when registering as an employer.
 function updateCompanyField() {
-  const isEmployer = isRegistering && roleInput.value === "employer";
+  const isEmployer = isRegistering && getSelectedRole() === "employer";
 
   companyField.hidden = !isEmployer;
   companyNameInput.required = isEmployer;
@@ -175,7 +179,7 @@ async function send(path) {
 
   if (path === "/api/register") {
     const name = nameInput.value.trim();
-    const role = roleInput.value;
+    const role = getSelectedRole();
     const companyName = companyNameInput.value.trim();
 
     if (!name || name.length > 100) {
@@ -317,7 +321,9 @@ registerButton.addEventListener("click", toggleRegistration);
 
 
 // Update the company-name field when the selected account type changes.
-roleInput.addEventListener("change", updateCompanyField);
+roleInputs.forEach(function(input) {
+  input.addEventListener("change", updateCompanyField);
+});
 
 
 // Navigation buttons.
