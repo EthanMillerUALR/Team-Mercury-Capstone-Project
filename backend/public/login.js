@@ -1,18 +1,20 @@
 // Elements used to switch between the login and welcome views.
 const authView = document.getElementById("authView");
-const welcomeView = document.getElementById("welcomeView");
-const backButton = document.getElementById("backButton");
-const homeButton = document.getElementById("homeButton");
 
 const authForm = document.getElementById("authForm");
 
 const nameInput = document.getElementById("name");
-const roleInput = document.getElementById("role");
+const roleInputs = document.querySelectorAll('input[name="role"]');
 const companyNameInput = document.getElementById("companyName");
 
 const nameField = document.getElementById("nameField");
 const roleField = document.getElementById("roleField");
 const companyField = document.getElementById("companyField");
+
+function getSelectedRole() {
+  const selected = document.querySelector('input[name="role"]:checked');
+  return selected ? selected.value : "";
+}
 
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
@@ -23,11 +25,6 @@ const registerButton = document.getElementById("registerButton");
 const formTitle = document.getElementById("formTitle");
 const formSubtitle = document.getElementById("formSubtitle");
 const message = document.getElementById("message");
-
-const welcomeName = document.getElementById("welcomeName");
-const welcomeEmail = document.getElementById("welcomeEmail");
-const welcomeRole = document.getElementById("welcomeRole");
-const welcomeId = document.getElementById("welcomeId");
 
 
 let busy = false;
@@ -47,7 +44,6 @@ function setRegistrationFields(visible) {
   roleField.hidden = !visible;
 
   nameInput.required = visible;
-  roleInput.required = visible;
 
   updateCompanyField();
 }
@@ -55,31 +51,10 @@ function setRegistrationFields(visible) {
 
 // Shows the company-name field only when registering as an employer.
 function updateCompanyField() {
-  const isEmployer = isRegistering && roleInput.value === "employer";
+  const isEmployer = isRegistering && getSelectedRole() === "employer";
 
   companyField.hidden = !isEmployer;
   companyNameInput.required = isEmployer;
-}
-
-
-// Switches to the welcome screen after a successful login.
-function showWelcome(name, email, role, id) {
-  authForm.reset();
-
-  authView.hidden = true;
-  welcomeView.hidden = false;
-
-  backButton.hidden = false;
-  homeButton.hidden = false;
-
-  welcomeName.textContent = "Name: " + name;
-  welcomeEmail.textContent = "Email: " + email;
-
-  welcomeRole.textContent =
-    "Account Type: " +
-    (role === "employer" ? "Employer" : "Job Applicant");
-
-  welcomeId.textContent = "Account ID: " + id;
 }
 
 
@@ -175,7 +150,7 @@ async function send(path) {
 
   if (path === "/api/register") {
     const name = nameInput.value.trim();
-    const role = roleInput.value;
+    const role = getSelectedRole();
     const companyName = companyNameInput.value.trim();
 
     if (!name || name.length > 100) {
@@ -255,12 +230,8 @@ async function send(path) {
       sessionStorage.setItem("userName", data.user.name);
       sessionStorage.setItem("userRole", data.user.role);
 
-      showWelcome(
-        data.user.name,
-        data.user.email,
-        data.user.role,
-        data.user.id
-      );
+      // Immediately open the homepage after successful login.
+      window.location.href = "/home.html";
     } else {
       // Registration creates the account, but does not log the user in.
       isRegistering = false;
@@ -317,7 +288,9 @@ registerButton.addEventListener("click", toggleRegistration);
 
 
 // Update the company-name field when the selected account type changes.
-roleInput.addEventListener("change", updateCompanyField);
+roleInputs.forEach(function(input) {
+  input.addEventListener("change", updateCompanyField);
+});
 
 
 // Navigation buttons.

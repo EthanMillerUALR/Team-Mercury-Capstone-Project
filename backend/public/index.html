@@ -9,21 +9,8 @@
 </head>
 <body>
   <header>
-    <button id="backButton" class="button button-secondary" type="button" hidden>
-      &larr; Back to Login
-    </button>
-
-    <div class="brand">Young Adult Employment</div>
-
-    <button
-      id="homeButton"
-      class="button button-primary"
-      type="button"
-      hidden
-    >
-      Homepage
-    </button>
-  </header>
+  <div class="brand">Young Adult Employment</div>
+</header>
 
   <main>
     <section class="card" id="authView">
@@ -47,11 +34,27 @@
         </div>
 
         <div id="roleField" hidden>
-          <label for="role">Account Type</label>
-          <select id="role">
-            <option value="applicant">Job Applicant</option>
-            <option value="employer">Employer</option>
-          </select>
+          <span class="field-label" id="roleLabel">Account Type</span>
+          <div
+            class="role-choice"
+            role="radiogroup"
+            aria-labelledby="roleLabel"
+          >
+            <label class="role-option">
+              <input type="radio" name="role" value="applicant" checked>
+              <span class="role-option-card">
+                <strong>Job Applicant</strong>
+                <small>Looking for work</small>
+              </span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="employer">
+              <span class="role-option-card">
+                <strong>Employer</strong>
+                <small>Hiring young adults</small>
+              </span>
+            </label>
+          </div>
           <p class="hint">Choose the type of account you want to create.</p>
         </div>
 
@@ -104,18 +107,6 @@
       </form>
 
       <p id="message" class="message" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="card welcome" id="welcomeView" hidden>
-      <div class="welcome-icon" aria-hidden="true">&#10003;</div>
-      <h1>You're logged in!</h1>
-      <p class="subtitle">
-        Welcome to Young Adult Employment. You've successfully signed in.
-      </p>
-      <p id="welcomeName"></p>
-      <p id="welcomeEmail"></p>
-      <p id="welcomeRole"></p>
-      <p id="welcomeId"></p>
     </section>
   </main>
 </body>

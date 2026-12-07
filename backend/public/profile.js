@@ -19,7 +19,6 @@ const saveButton = document.getElementById("saveButton");
 
 const nameInput = document.getElementById("name");
 const emailInput = document.getElementById("email");
-const roleInput = document.getElementById("role");
 const phoneInput = document.getElementById("phone");
 const locationInput = document.getElementById("location");
 const birthDateInput = document.getElementById("birthDate");
@@ -36,22 +35,21 @@ const pictureFile = document.getElementById("pictureFile");
 const pictureFileName = document.getElementById("pictureFileName");
 const removePictureButton = document.getElementById("removePictureButton");
 
+const navProfilePicture = document.getElementById("navProfilePicture");
+const navProfileFallback = document.getElementById("navProfileFallback");
+
 const resumeSection = document.getElementById("resumeSection");
 const resumeFile = document.getElementById("resumeFile");
 const resumeFileName = document.getElementById("resumeFileName");
 const downloadResumeButton = document.getElementById("downloadResumeButton");
 const removeResumeButton = document.getElementById("removeResumeButton");
 
-const activitySection = document.getElementById("activitySection");
-const activityHeading = document.getElementById("activityHeading");
-const activityDescription = document.getElementById("activityDescription");
-const activityList = document.getElementById("activityList");
-
 let role = "";
 let saved = {};
 let hasPicture = false;
 let hasResume = false;
 let busy = false;
+let currentPictureUrl = "";
 
 function showMessage(text, type = "") {
   profileMessage.textContent = text;
@@ -64,6 +62,10 @@ function textValue(value) {
 
 function filled(value) {
   return Boolean(textValue(value).trim());
+}
+
+function nameInitial(userName) {
+  return (userName || "").trim().charAt(0).toUpperCase() || "?";
 }
 
 async function apiFetch(url, options = {}) {
@@ -116,33 +118,57 @@ function updateCompleteness() {
   profileCompleteness.hidden = false;
 }
 
-async function loadPicture(hasPath, userName) {
-  hasPicture = false;
-  pictureFileName.textContent = "No picture selected.";
-  removePictureButton.hidden = true;
+function setAvatarFallback(userName) {
+  const initial = nameInitial(userName);
+  pictureFallback.textContent = initial;
+  navProfileFallback.textContent = initial;
+}
+
+function clearPictureDisplay() {
+  if (currentPictureUrl) {
+    URL.revokeObjectURL(currentPictureUrl);
+    currentPictureUrl = "";
+  }
+
+  profilePicture.removeAttribute("src");
   profilePicture.hidden = true;
   pictureFallback.hidden = false;
 
-  const initial = (userName || "").trim().charAt(0).toUpperCase();
-  pictureFallback.textContent = initial || "?";
+  navProfilePicture.removeAttribute("src");
+  navProfilePicture.hidden = true;
+  navProfileFallback.hidden = false;
+
+  hasPicture = false;
+  pictureFileName.textContent = "No picture selected.";
+  removePictureButton.hidden = true;
+}
+
+function showPicture(objectUrl) {
+  currentPictureUrl = objectUrl;
+
+  profilePicture.src = objectUrl;
+  profilePicture.hidden = false;
+  pictureFallback.hidden = true;
+
+  navProfilePicture.src = objectUrl;
+  navProfilePicture.hidden = false;
+  navProfileFallback.hidden = true;
+
+  hasPicture = true;
+  pictureFileName.textContent = "A profile picture is currently uploaded.";
+  removePictureButton.hidden = false;
+}
+
+async function loadPicture(hasPath, userName) {
+  clearPictureDisplay();
+  setAvatarFallback(userName);
 
   if (!hasPath) return;
 
   const imageResponse = await apiFetch("/api/profile/picture");
   if (!imageResponse.ok) return;
 
-  if (profilePicture.dataset.objectUrl) {
-    URL.revokeObjectURL(profilePicture.dataset.objectUrl);
-  }
-
-  const objectUrl = URL.createObjectURL(await imageResponse.blob());
-  profilePicture.dataset.objectUrl = objectUrl;
-  profilePicture.src = objectUrl;
-  profilePicture.hidden = false;
-  pictureFallback.hidden = true;
-  removePictureButton.hidden = false;
-  pictureFileName.textContent = "A profile picture is currently uploaded.";
-  hasPicture = true;
+  showPicture(URL.createObjectURL(await imageResponse.blob()));
 }
 
 function showProfileForm(data) {
@@ -157,14 +183,12 @@ function showProfileForm(data) {
     birth_date: textValue(profile.birth_date)
   };
 
-  profileHeading.textContent = "My Profile";
-  if (saved.name) {
-    profileHeading.textContent = saved.name + "'s Profile";
-  }
+  profileHeading.textContent = saved.name
+    ? saved.name + "'s Profile"
+    : "My Profile";
 
   nameInput.value = saved.name;
   emailInput.value = textValue(user.email);
-  roleInput.value = role === "employer" ? "Employer" : "Job Applicant";
   phoneInput.value = saved.phone_number;
   locationInput.value = saved.location;
   birthDateInput.value = saved.birth_date;
@@ -201,95 +225,6 @@ function showProfileForm(data) {
   }
 }
 
-async function loadActivity() {
-  activityList.replaceChildren();
-  activitySection.hidden = true;
-
-  try {
-    if (role === "applicant") {
-      activityHeading.textContent = "My applications";
-      activityDescription.textContent =
-        "Jobs you have applied to and their current status.";
-
-      const response = await apiFetch("/api/my/applications");
-      if (!response.ok) return;
-      const data = await response.json();
-      const applications = Array.isArray(data.applications) ? data.applications : [];
-
-      activitySection.hidden = false;
-
-      if (applications.length === 0) {
-        activityList.textContent = "You have not applied to any jobs yet.";
-        return;
-      }
-
-      applications.slice(0, 5).forEach(function(item) {
-        const card = document.createElement("article");
-        card.className = "profile-activity-card";
-
-        const title = document.createElement("h3");
-        title.textContent = item.listing_title || "Untitled listing";
-
-        const company = document.createElement("p");
-        company.textContent = item.company_name || "Company not listed";
-
-        const meta = document.createElement("p");
-        meta.className = "profile-activity-meta";
-        meta.textContent =
-          "Status: " +
-          (item.status || "submitted") +
-          (item.applied_at ? " · Applied " + item.applied_at : "");
-
-        card.append(title, company, meta);
-        activityList.appendChild(card);
-      });
-      return;
-    }
-
-    if (role === "employer") {
-      activityHeading.textContent = "My job listings";
-      activityDescription.textContent =
-        "Listings associated with your company account.";
-
-      const response = await apiFetch("/api/my/listings");
-      if (!response.ok) return;
-      const data = await response.json();
-      const listings = Array.isArray(data.listings) ? data.listings : [];
-
-      activitySection.hidden = false;
-
-      if (listings.length === 0) {
-        activityList.textContent = "You have not created any job listings yet.";
-        return;
-      }
-
-      listings.slice(0, 5).forEach(function(item) {
-        const card = document.createElement("article");
-        card.className = "profile-activity-card";
-
-        const title = document.createElement("h3");
-        title.textContent = item.title || "Untitled listing";
-
-        const details = document.createElement("p");
-        details.textContent = item.pay_rate
-          ? "Pay: " + item.pay_rate
-          : "Pay not listed";
-
-        const meta = document.createElement("p");
-        meta.className = "profile-activity-meta";
-        meta.textContent = item.created_at
-          ? "Posted " + item.created_at
-          : "Posted date unavailable";
-
-        card.append(title, details, meta);
-        activityList.appendChild(card);
-      });
-    }
-  } catch (error) {
-    console.error("Activity load error:", error);
-  }
-}
-
 async function loadProfile() {
   try {
     const response = await apiFetch("/api/me");
@@ -302,9 +237,11 @@ async function loadProfile() {
 
     const data = await response.json();
     showProfileForm(data);
-    await loadPicture(Boolean(data.profile && data.profile.picture_path), data.user && data.user.name);
+    await loadPicture(
+      Boolean(data.profile && data.profile.picture_path),
+      data.user && data.user.name
+    );
     updateCompleteness();
-    await loadActivity();
 
     profileStatus.hidden = true;
     profileContent.hidden = false;
@@ -369,8 +306,7 @@ profileForm.addEventListener("submit", async function(event) {
     profileHeading.textContent = saved.name
       ? saved.name + "'s Profile"
       : "My Profile";
-    pictureFallback.textContent =
-      saved.name.trim().charAt(0).toUpperCase() || "?";
+    setAvatarFallback(saved.name);
     updateCompleteness();
     showMessage("Profile saved.", "success");
   } catch (error) {
@@ -390,6 +326,10 @@ profileForm.addEventListener("submit", async function(event) {
     input.addEventListener("input", updateCompleteness);
     input.addEventListener("change", updateCompleteness);
   });
+
+nameInput.addEventListener("input", function() {
+  if (!hasPicture) setAvatarFallback(nameInput.value);
+});
 
 async function uploadFile(endpoint, file, label) {
   if (!file) return;
@@ -433,16 +373,8 @@ async function removeFile(endpoint, label) {
     if (!response.ok) throw new Error(data.error || "Could not remove file.");
 
     if (label === "Profile picture") {
-      if (profilePicture.dataset.objectUrl) {
-        URL.revokeObjectURL(profilePicture.dataset.objectUrl);
-      }
-      delete profilePicture.dataset.objectUrl;
-      profilePicture.removeAttribute("src");
-      profilePicture.hidden = true;
-      pictureFallback.hidden = false;
-      removePictureButton.hidden = true;
-      pictureFileName.textContent = "No picture selected.";
-      hasPicture = false;
+      clearPictureDisplay();
+      setAvatarFallback(saved.name || nameInput.value);
     } else {
       resumeFileName.textContent = "No resume uploaded.";
       downloadResumeButton.hidden = true;
