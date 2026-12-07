@@ -58,9 +58,20 @@ int main() {
 
         std::ifstream schema_file(kRoot + "/schema.sql");
         if (!schema_file) throw std::runtime_error("Could not find schema.sql in " + kRoot);
+
         std::stringstream schema;
         schema << schema_file.rdbuf();
         db.exec(schema.str());
+
+        // Automatically insert starter data when the server starts.
+        std::ifstream seed_file(kRoot + "/seed.sql");
+        if (!seed_file) throw std::runtime_error("Could not find seed.sql in " + kRoot);
+
+        std::stringstream seed;
+        seed << seed_file.rdbuf();
+        db.exec(seed.str());
+
+        std::cout << "Database schema and seed data initialized." << std::endl;
 
         httplib::Server svr;
         svr.set_payload_max_length(1024 * 1024);  // 1 MB request limit

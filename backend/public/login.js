@@ -1,8 +1,5 @@
 // Elements used to switch between the login and welcome views.
 const authView = document.getElementById("authView");
-const welcomeView = document.getElementById("welcomeView");
-const backButton = document.getElementById("backButton");
-const homeButton = document.getElementById("homeButton");
 
 const authForm = document.getElementById("authForm");
 
@@ -28,11 +25,6 @@ const registerButton = document.getElementById("registerButton");
 const formTitle = document.getElementById("formTitle");
 const formSubtitle = document.getElementById("formSubtitle");
 const message = document.getElementById("message");
-
-const welcomeName = document.getElementById("welcomeName");
-const welcomeEmail = document.getElementById("welcomeEmail");
-const welcomeRole = document.getElementById("welcomeRole");
-const welcomeId = document.getElementById("welcomeId");
 
 
 let busy = false;
@@ -63,27 +55,6 @@ function updateCompanyField() {
 
   companyField.hidden = !isEmployer;
   companyNameInput.required = isEmployer;
-}
-
-
-// Switches to the welcome screen after a successful login.
-function showWelcome(name, email, role, id) {
-  authForm.reset();
-
-  authView.hidden = true;
-  welcomeView.hidden = false;
-
-  backButton.hidden = false;
-  homeButton.hidden = false;
-
-  welcomeName.textContent = "Name: " + name;
-  welcomeEmail.textContent = "Email: " + email;
-
-  welcomeRole.textContent =
-    "Account Type: " +
-    (role === "employer" ? "Employer" : "Job Applicant");
-
-  welcomeId.textContent = "Account ID: " + id;
 }
 
 
@@ -259,12 +230,8 @@ async function send(path) {
       sessionStorage.setItem("userName", data.user.name);
       sessionStorage.setItem("userRole", data.user.role);
 
-      showWelcome(
-        data.user.name,
-        data.user.email,
-        data.user.role,
-        data.user.id
-      );
+      // Immediately open the homepage after successful login.
+      window.location.href = "/home.html";
     } else {
       // Registration creates the account, but does not log the user in.
       isRegistering = false;
