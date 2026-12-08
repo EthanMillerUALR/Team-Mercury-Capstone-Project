@@ -6,12 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Youth Jobs - Getting Started</title>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/profile-picture.js" defer></script>
 </head>
 
 <body class="home-page">
   <header>
-    <a class="brand" href="/home.html">Youth Jobs</a>
-    <a class="button button-secondary" href="/home.html">Back to Home</a>
+    <div class="home-header-left">
+      <a class="brand">Youth Jobs</a>
+
+      <span class="profile-link" aria-label="Profile picture">
+        <img id="navProfilePicture" class="profile-link-photo" alt="" hidden>
+        <span id="navProfileFallback" class="profile-link-fallback" aria-hidden="true">?</span>
+      </span>
+    </div>
+
+    <a class="button button-secondary" href="/home.html">
+      Back to Home
+    </a>
   </header>
 
   <main class="resources-main">
@@ -42,7 +53,8 @@
         Read Harvard's Resume Guide
       </a>
       <p>
-        Once your resume is done, you can save it as a PDF file and upload it onto your profile.
+        Once your resume is done, you can save it as a PDF file and upload it onto your 
+        <a href="/profile.html">profile</a>.
         It is important to update your resume often, as gaps in your resume dont appear good to employers.
       </p>
     </section>

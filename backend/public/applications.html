@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - My Applications</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/applications.js" defer></script>
+  <script src="/profile-picture.js" defer></script>
+</head>
+
+<body class="applications-page">
+
+  <header>
+    <div class="home-header-left">
+      <a class="brand">Youth Jobs</a>
+
+      <span class="profile-link" aria-label="Profile picture">
+        <img id="navProfilePicture" class="profile-link-photo" alt="" hidden>
+        <span id="navProfileFallback" class="profile-link-fallback" aria-hidden="true">?</span>
+      </span>
+    </div>
+
+    <a class="button button-secondary" href="/home.html">
+      Back to Home
+    </a>
+  </header>
+
+  <main class="applications-main">
+
+    <section class="applications-intro">
+      <p class="home-eyebrow">APPLICANT DASHBOARD</p>
+      <h1>My Applications</h1>
+      <p>
+        Keep track of the jobs you've applied for and see how your
+        applications are progressing.
+      </p>
+    </section>
+
+    <!-- Application statistics -->
+    <section class="application-statistics">
+
+      <article class="application-stat-card">
+        <h2 id="totalApplications">0</h2>
+        <p>Total Applications</p>
+      </article>
+
+      <article class="application-stat-card">
+        <h2 id="reviewedApplications">0</h2>
+        <p>Reviewed</p>
+      </article>
+
+      <article class="application-stat-card">
+        <h2 id="acceptedApplications">0</h2>
+        <p>Accepted</p>
+      </article>
+
+    </section>
+
+    <!-- Application list -->
+    <section class="applications-content">
+
+      <div class="applications-heading">
+        <div>
+          <h2>Your Submitted Applications</h2>
+          <p>
+            Here you can see every job you've applied for and its current status.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="refreshApplications"
+          class="button button-secondary"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <div id="applicationMessage" role="status" aria-live="polite">
+        Loading your applications...
+      </div>
+
+      <div id="applicationList" class="application-list"></div>
+
+    </section>
+
+    <!-- Explain application statuses -->
+    <section class="application-status-guide">
+
+      <h2>Understanding Your Application Status</h2>
+
+      <div class="status-guide-item">
+        <span class="application-status submitted">Submitted</span>
+        <p>
+          Your application has been successfully sent to the employer.
+          You are waiting for them to review it.
+        </p>
+      </div>
+
+      <div class="status-guide-item">
+        <span class="application-status reviewed">Reviewed</span>
+        <p>
+          The employer has looked at your application.
+          You may still be waiting for their final decision.
+        </p>
+      </div>
+
+      <div class="status-guide-item">
+        <span class="application-status accepted">Accepted</span>
+        <p>
+          Congratulations! The employer has accepted your application.
+          Follow up with the employer for the next steps.
+        </p>
+      </div>
+
+      <div class="status-guide-item">
+        <span class="application-status rejected">Rejected</span>
+        <p>
+          The employer has decided not to move forward with your application.
+          Don't be discouraged; there are other opportunities available!
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+
+</body>
+</html>

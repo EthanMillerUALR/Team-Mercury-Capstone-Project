@@ -10,6 +10,9 @@ const preferredJobMessage = document.getElementById("preferredJobMessage");
 let preferredJob = "";
 let jobs = [];
 
+let isApplicant = false;
+let appliedListingIds = new Set();
+
 // Determines whether a listing appears beginner-friendly.
 function isBeginnerFriendly(job) {
   const credentials = (job.credentials || "").toLowerCase();
@@ -94,11 +97,13 @@ async function loadPreferredJob() {
 
     const data = await response.json();
 
-    // Only applicants have a preferred job.
+    // Only applicants can use applicant-specific features.
     if (data.user?.role !== "applicant") {
       preferredJobFilter.closest(".preferred-job-filter").hidden = true;
       return;
     }
+
+isApplicant = true;
 
     preferredJob = (data.applicant?.preferred_job || "").trim();
 
@@ -112,6 +117,37 @@ async function loadPreferredJob() {
 
   } catch (error) {
     console.error("Preferred job loading error:", error);
+  }
+}
+
+// Retrieve applications already submitted by the applicant.
+async function loadMyApplications() {
+  if (!isApplicant) return;
+
+  try {
+    const token = sessionStorage.getItem("authToken");
+
+    const response = await fetch("/api/my/applications", {
+      headers: {
+        Authorization: `Bearer $DIL0`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Could not retrieve your applications.");
+    }
+
+    const data = await response.json();
+
+    // Store the IDs of listings the applicant has already applied to.
+    appliedListingIds = new Set(
+      (data.applications || []).map(application =>
+        Number(application.listing_id)
+      )
+    );
+
+  } catch (error) {
+    console.error("Application loading error:", error);
   }
 }
 
@@ -202,14 +238,104 @@ if (preferredJobFilter.checked && preferredJob) {
       card.appendChild(badge);
     }
 
-    card.append(
-      title,
-      employer,
-      location,
-      pay,
-      description,
-      credentials
+    // Application button
+const applyButton = document.createElement("button");
+applyButton.type = "button";
+applyButton.className = "button button-primary apply-button";
+
+// Application status message
+const applicationMessage = document.createElement("p");
+applicationMessage.className = "application-message";
+applicationMessage.setAttribute("role", "status");
+
+if (!sessionStorage.getItem("authToken")) {
+  applyButton.textContent = "Sign in to Apply";
+  applyButton.disabled = true;
+
+} else if (!isApplicant) {
+  applyButton.textContent = "Applicants Only";
+  applyButton.disabled = true;
+
+} else if (appliedListingIds.has(Number(job.id))) {
+  applyButton.textContent = "Already Applied";
+  applyButton.disabled = true;
+
+} else {
+  applyButton.textContent = "Apply";
+}
+
+// Submit an application when clicked.
+applyButton.addEventListener("click", async function() {
+  const confirmed = window.confirm(
+    `Would you like to submit an application for ${job.title}?`
+  );
+
+  if (!confirmed) return;
+
+  const token = sessionStorage.getItem("authToken");
+
+  applyButton.disabled = true;
+  applyButton.textContent = "Submitting...";
+
+  applicationMessage.textContent = "";
+
+  try {
+    const response = await fetch(
+      `/api/listings/${job.id}/apply`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
     );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    if (response.status === 409) {
+      appliedListingIds.add(Number(job.id));
+      applyButton.textContent = "Already Applied";
+      throw new Error("You have already applied to this job.");
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to submit your application.");
+    }
+
+    appliedListingIds.add(Number(job.id));
+    applyButton.textContent = "Applied";
+
+    applicationMessage.textContent =
+      "Your application was submitted successfully!";
+
+  } catch (error) {
+    console.error("Application submission error:", error);
+
+    applicationMessage.textContent = error.message;
+
+    if (!appliedListingIds.has(Number(job.id))) {
+      applyButton.disabled = false;
+      applyButton.textContent = "Apply";
+    }
+  }
+});
+
+card.append(
+  title,
+  employer,
+  location,
+  pay,
+  description,
+  credentials,
+  applyButton,
+  applicationMessage
+);
+
+jobList.appendChild(card);
 
     jobList.appendChild(card);
   });
@@ -230,6 +356,7 @@ beginnerFilter.addEventListener("change", displayJobs);
 // Initial load
 async function initializeJobsPage() {
   await loadPreferredJob();
+  await loadMyApplications();
   await loadJobs();
 }
 

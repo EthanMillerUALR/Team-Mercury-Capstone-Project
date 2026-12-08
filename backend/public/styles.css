@@ -346,7 +346,8 @@ select:focus {
 }
 
 /* Login page layout */
-body:not(.home-page):not(.jobs-page-body) main:not(.resources-main):not(.create-listing-main) {
+body:not(.home-page):not(.jobs-page-body):not(.applications-page)
+main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -1384,4 +1385,293 @@ body.jobs-page-body > main {
 
 .my-listing-requirements p {
     color: var(--muted);
+}
+
+/* Remove the underline from the Youth Jobs header link on the jobs page. */
+.jobs-page-body header .brand {
+  text-decoration: none;
+}
+
+.jobs-page-body header .brand:hover {
+  text-decoration: none;
+}
+
+/* Spacing between listing action buttons */
+.my-listing-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* Soft green Edit button */
+.my-listing-actions .edit-button {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.my-listing-actions .edit-button:hover {
+  background-color: #bbf7d0;
+}
+
+/* Red Delete button */
+.my-listing-actions .delete-button {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.my-listing-actions .delete-button:hover {
+  background-color: #fecaca;
+}
+
+/* Apply button on job cards */
+.apply-button {
+  margin-top: 16px;
+  align-self: flex-start;
+}
+
+/* Application submission messages */
+.application-message {
+  margin-top: 10px;
+  color: #047857;
+  font-size: 0.9rem;
+}
+
+/* Disabled application buttons */
+.apply-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================
+   APPLICANT APPLICATION TRACKER
+========================================== */
+
+.applications-main {
+  display: block;
+  flex: 1;
+  width: min(1000px, 92%);
+  margin: 50px auto;
+  padding: 0;
+}
+
+.applications-intro {
+  display: block;
+  margin-bottom: 35px;
+}
+
+.applications-intro h1 {
+  margin-bottom: 10px;
+}
+
+.applications-intro p {
+  max-width: 650px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* Application statistics */
+
+.application-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.application-stat-card {
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.application-stat-card h2 {
+  margin: 0 0 5px;
+  color: var(--primary);
+  font-size: 2rem;
+}
+
+.application-stat-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Application list section */
+
+.applications-content {
+  display: block;
+  width: 100%;
+  margin-bottom: 45px;
+}
+
+.applications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.applications-heading h2 {
+  margin: 0 0 8px;
+}
+
+.applications-heading p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+#applicationMessage {
+  display: block;
+  margin: 15px 0;
+  color: var(--muted);
+}
+
+/* Individual application cards */
+
+.application-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.application-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s ease;
+}
+
+.application-card:hover {
+  border-color: var(--primary);
+}
+
+.application-card h3 {
+  margin: 0 0 10px;
+  color: var(--white);
+  font-size: 1.25rem;
+}
+
+.application-company {
+  margin: 8px 0;
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.application-date {
+  margin: 8px 0 15px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.application-status-container {
+  margin-bottom: 10px;
+}
+
+/* Application status labels */
+
+.application-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.application-status.submitted {
+  background: #374151;
+  color: #e5e7eb;
+}
+
+.application-status.reviewed {
+  background: #1e3a5f;
+  color: #bfdbfe;
+}
+
+.application-status.accepted {
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+.application-status.rejected {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.application-status-description {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Application status guide */
+
+.application-status-guide {
+  display: block;
+  padding: 25px;
+  margin-bottom: 40px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.application-status-guide h2 {
+  margin: 0 0 22px;
+}
+
+.status-guide-item {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.status-guide-item:last-child {
+  margin-bottom: 0;
+}
+
+.status-guide-item p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Smaller screens */
+
+@media (max-width: 700px) {
+  .application-statistics {
+    grid-template-columns: 1fr;
+  }
+
+  .applications-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .applications-main {
+    width: 92%;
+    margin: 30px auto;
+  }
+
+  .application-card,
+  .application-status-guide {
+    padding: 20px;
+  }
+}
+
+.applications-page header .brand {
+  text-decoration: none;
+}
+
+.applications-page header .brand:hover {
+  text-decoration: none;
 }

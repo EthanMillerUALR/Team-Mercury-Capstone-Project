@@ -7,22 +7,28 @@
   <title>Youth Jobs - Home</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/home.js" defer></script>
+  <script src="/profile-picture.js" defer></script>
 </head>
 
 <body class="home-page">
   <header>
-  <div class="home-header-left">
-    <a class="brand" href="/home.html">Youth Jobs</a>
+    <div class="home-header-left">
+      <a class="brand">Youth Jobs</a>
 
-    <a class="button button-secondary" href="/profile.html">
-      Profile
-    </a>
-  </div>
+      <a class="button button-secondary" href="/profile.html">
+        Profile
+      </a>
 
-  <button id="backButton" class="button button-secondary" type="button">
-    Back to Login
-  </button>
-</header>
+      <a class="profile-link" aria-label="Profile picture">
+        <img id="navProfilePicture" class="profile-link-photo" alt="" hidden>
+        <span id="navProfileFallback" class="profile-link-fallback" aria-hidden="true">?</span>
+      </a>
+    </div>
+
+    <button id="backButton" class="button button-secondary" type="button">
+      Back to Login
+    </button>
+  </header>
 
   <main class="home-main">
     <section class="home-hero">
@@ -85,7 +91,7 @@
           <p>
             Keep track of the jobs you've applied for and check their application status.
           </p>
-          <span>Coming soon</span>
+          <a href="/applications.html">View My Applications &rarr;</a>
         </article>
       </div>
     </section>
