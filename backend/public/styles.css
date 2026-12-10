@@ -44,10 +44,6 @@ body {
     var(--background);
 }
 
-[hidden] {
-  display: none !important;
-}
-
 h1 {
   margin: 0 0 10px;
   color: var(--white);
@@ -104,6 +100,7 @@ header {
 }
 
 .profile-link-photo {
+  display: block;
   object-fit: cover;
 }
 
@@ -114,6 +111,12 @@ header {
   color: #f0c75e;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Make sure hidden elements actually disappear. */
+.profile-link-photo[hidden],
+.profile-link-fallback[hidden] {
+  display: none !important;
 }
 
 .profile-link:hover,
@@ -347,7 +350,7 @@ select:focus {
 
 /* Login page layout */
 body:not(.home-page):not(.jobs-page-body):not(.applications-page)
-main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
+main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(.review-applications-main) {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -957,17 +960,7 @@ body.jobs-page-body > main {
   }
 }
 
-[hidden] {
-  display: none !important;
-}
-
 /* Search control spacing */
-.search-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .search-controls input[type="search"] {
   width: 100%;
   padding: 12px;
@@ -1200,8 +1193,11 @@ body.jobs-page-body > main {
 /* Create Job Listing page */
 
 .create-listing-main {
+  display: block;
+  flex: 1;
   width: min(800px, 92%);
   margin: 50px auto;
+  padding: 0;
 }
 
 .create-listing-intro {
@@ -1264,13 +1260,6 @@ body.jobs-page-body > main {
   font-weight: 600;
 }
 
-.create-listing-main {
-    display: block;
-    flex: 1;
-    width: min(800px, 92%);
-    margin: 50px auto;
-    padding: 0;
-}
 
 /* Employer My Listings page */
 
@@ -1674,4 +1663,201 @@ body.jobs-page-body > main {
 
 .applications-page header .brand:hover {
   text-decoration: none;
+}
+
+/* ==========================================
+   EMPLOYER APPLICATION REVIEW
+========================================== */
+
+.review-applications-main {
+  display: block;
+  flex: 1;
+  width: min(1000px, 92%);
+  margin: 50px auto;
+  padding: 0;
+}
+
+.review-applications-intro {
+  margin-bottom: 35px;
+}
+
+.review-applications-intro p:last-child {
+  max-width: 650px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.review-listing-section {
+  padding: 24px;
+  margin-bottom: 35px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.review-listing-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.review-listing-section select {
+  width: 100%;
+  max-width: 500px;
+}
+
+#listingMessage {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.review-applicants-section {
+  display: block;
+  margin-bottom: 45px;
+}
+
+.review-applicants-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.review-applicants-heading h2 {
+  margin-bottom: 8px;
+}
+
+.review-applicants-heading p {
+  color: var(--muted);
+}
+
+.applicant-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.applicant-review-card {
+  display: block;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.applicant-review-card h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: var(--white);
+}
+
+.applicant-review-card > p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.applicant-resume-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.applicant-status-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.applicant-status-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: bold;
+}
+
+.applicant-status-controls select {
+  min-width: 180px;
+}
+
+.applicant-status-message {
+  width: 100%;
+  margin: 5px 0 0;
+  color: var(--success);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .review-applications-main {
+    width: 92%;
+    margin: 30px auto;
+  }
+
+  .review-applicants-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .applicant-review-card,
+  .review-listing-section {
+    padding: 20px;
+  }
+
+  .applicant-status-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .applicant-status-controls select {
+    width: 100%;
+  }
+}
+
+/* CLICKABLE JOB LISTINGS - APPLICATION REVIEW */
+
+.review-listing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.listing-selection-description {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.listing-choice-button {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.listing-choice-button:hover {
+  border-color: var(--primary);
+}
+
+.listing-choice-button.selected {
+  border: 2px solid var(--primary);
+  background: #252e29;
+}
+
+.listing-choice-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }

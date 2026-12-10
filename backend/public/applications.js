@@ -160,6 +160,20 @@ async function loadApplications() {
 
     const applications = data.applications || [];
 
+    // Sort by the most recently changed status.
+    // Fall back to applied_at for older applications.
+    applications.sort(function(a, b) {
+      const dateA = new Date(
+        (a.status_updated_at || a.applied_at).replace(" ", "T")
+      );
+
+      const dateB = new Date(
+        (b.status_updated_at || b.applied_at).replace(" ", "T")
+      );
+
+      return dateB - dateA;
+    });
+
     // Update the statistics.
     updateApplicationStatistics(applications);
 

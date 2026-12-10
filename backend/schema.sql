@@ -57,13 +57,14 @@ CREATE TABLE IF NOT EXISTS job_listings (
 
 -- Job Application (also replaces the Applicant List table)
 CREATE TABLE IF NOT EXISTS applications (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    applicant_id   INTEGER NOT NULL REFERENCES applicants(user_id) ON DELETE CASCADE,
-    job_listing_id INTEGER NOT NULL REFERENCES job_listings(id) ON DELETE CASCADE,
-    status         TEXT NOT NULL DEFAULT 'submitted'
-                   CHECK (status IN ('submitted', 'reviewed', 'accepted', 'rejected')),
-    applied_at     TEXT NOT NULL DEFAULT (datetime('now')),
-    UNIQUE (applicant_id, job_listing_id)               -- one application per person per job
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    applicant_id      INTEGER NOT NULL REFERENCES applicants(user_id) ON DELETE CASCADE,
+    job_listing_id    INTEGER NOT NULL REFERENCES job_listings(id) ON DELETE CASCADE,
+    status            TEXT NOT NULL DEFAULT 'submitted'
+                      CHECK (status IN ('submitted', 'reviewed', 'accepted', 'rejected')),
+    applied_at        TEXT NOT NULL DEFAULT (datetime('now')),
+    status_updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (applicant_id, job_listing_id)
 );
 
 -- Login throttling. Keys are SHA-256 hashes of normalized email/IP scope values.

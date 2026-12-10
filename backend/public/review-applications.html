@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youth Jobs - Review Applications</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/review-applications.js" defer></script>
+  <script src="/profile-picture.js" defer></script>
+</head>
+
+<body class="review-applications-page">
+
+  <header>
+    <div class="home-header-left">
+      <a class="brand">Youth Jobs</a>
+
+      <span class="profile-link" aria-label="Profile picture">
+        <img id="navProfilePicture" class="profile-link-photo" alt="" hidden>
+        <span id="navProfileFallback" class="profile-link-fallback" aria-hidden="true">?</span>
+      </span>
+    </div>
+
+    <a class="button button-secondary" href="/home.html">
+      Back to Home
+    </a>
+  </header>
+
+  <main class="review-applications-main">
+
+    <section class="review-applications-intro">
+      <p class="home-eyebrow">EMPLOYER DASHBOARD</p>
+      <h1>Review Applications</h1>
+      <p>
+        Review applicants for your job listings, view their information,
+        download resumes, and manage application statuses.
+      </p>
+    </section>
+
+    <section class="review-listing-section">
+        <h2>Your Job Listings</h2>
+
+        <p class="listing-selection-description">
+            Select a job listing below to view its applicants.
+        </p>
+
+        <div id="listingList" class="review-listing-list">
+            <p>Loading your job listings...</p>
+        </div>
+
+        <p id="listingMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="review-applicants-section">
+      <div class="review-applicants-heading">
+        <div>
+          <h2>Applicants</h2>
+          <p id="selectedListingTitle">
+            Select a job listing to view its applicants.
+          </p>
+        </div>
+
+        <span id="applicantCount" class="job-count"></span>
+      </div>
+
+      <div id="applicationMessage" role="status" aria-live="polite">
+        Select a job listing to get started.
+      </div>
+
+      <div id="applicantList" class="applicant-review-list"></div>
+    </section>
+
+  </main>
+
+  <footer class="home-footer">
+    <span class="brand">Youth Jobs</span>
+    <p>Helping young adults take their next step.</p>
+  </footer>
+
+</body>
+</html>

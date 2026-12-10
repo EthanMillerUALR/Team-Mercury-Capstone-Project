@@ -75,7 +75,19 @@ int main() {
 
         httplib::Server svr;
         svr.set_payload_max_length(1024 * 1024);  // 1 MB request limit
-        svr.set_exception_handler([](const httplib::Request&, httplib::Response& res, std::exception_ptr) {
+        svr.set_exception_handler([](const httplib::Request&, httplib::Response& res, std::exception_ptr ep) {
+            try {
+                if (ep) {
+                    std::rethrow_exception(ep);
+                }
+            }
+            catch (const std::exception& e) {
+                std::cerr << "Backend exception: " << e.what() << std::endl;
+            }
+            catch (...) {
+                std::cerr << "Backend exception: Unknown error" << std::endl;
+            }
+
             res.status = 500;
             res.set_content("{\"error\":\"Internal server error\"}", "application/json");
         });
