@@ -1,23 +1,8 @@
 const homeHeading = document.getElementById("homeHeading");
 const homeDescription = document.getElementById("homeDescription");
 
-const homeName = document.getElementById("homeName");
-const homeEmail = document.getElementById("homeEmail");
-const homeRole = document.getElementById("homeRole");
-const homeId = document.getElementById("homeId");
-
-const profileInformation = document.getElementById("profileInformation");
-
-const applicantProfile = document.getElementById("applicantProfile");
-const employerProfile = document.getElementById("employerProfile");
-
-const homeBirthDate = document.getElementById("homeBirthDate");
-const homePhone = document.getElementById("homePhone");
-const homeLocation = document.getElementById("homeLocation");
-const homePreferredJob = document.getElementById("homePreferredJob");
-
-const homeCompany = document.getElementById("homeCompany");
-const homeCompanyLocation = document.getElementById("homeCompanyLocation");
+const homeIntroHeading = document.getElementById("homeIntroHeading");
+const homeIntroDescription = document.getElementById("homeIntroDescription");
 
 const applicantDashboard = document.getElementById("applicantDashboard");
 const employerDashboard = document.getElementById("employerDashboard");
@@ -70,62 +55,40 @@ async function loadHomePage() {
   }
 }
 
-// Display shared account information and the correct dashboard.
 function displayAccountInformation(data) {
   const user = data.user;
-  const profile = data.profile || {};
 
   homeHeading.textContent = "Welcome, " + user.name + "!";
-
-  homeName.textContent = "Name: " + user.name;
-  homeEmail.textContent = "Email: " + user.email;
-  homeRole.textContent =
-    "Account Type: " +
-    (user.role === "employer" ? "Employer" : "Job Applicant");
-  homeId.textContent = "Account ID: " + user.id;
-
-  profileInformation.hidden = false;
 
   if (user.role === "applicant") {
     applicantDashboard.hidden = false;
     employerDashboard.hidden = true;
 
-    applicantProfile.hidden = false;
-    employerProfile.hidden = true;
-
     homeDescription.textContent =
       "Find job opportunities and manage your applications.";
 
-    homeBirthDate.textContent =
-      "Birth Date: " + (profile.birth_date || "Not provided");
+    homeIntroHeading.textContent =
+      "Your Next Opportunity Starts Here";
 
-    homePhone.textContent =
-      "Phone: " + (profile.phone_number || "Not provided");
-
-    homeLocation.textContent =
-      "Location: " + (profile.location || "Not provided");
-
-    homePreferredJob.textContent =
-      "Preferred Job: " +
-      (data.applicant?.preferred_job || "Not provided");
+    homeIntroDescription.textContent =
+      "Whether you're looking for your first job or exploring new opportunities, " +
+      "Youth Jobs is here to help you get started. Browse beginner-friendly " +
+      "opportunities, explore career resources, and keep track of your applications.";
 
   } else if (user.role === "employer") {
     employerDashboard.hidden = false;
     applicantDashboard.hidden = true;
 
-    employerProfile.hidden = false;
-    applicantProfile.hidden = true;
-
     homeDescription.textContent =
       "Manage your company's job listings and applications.";
 
-    homeCompany.textContent =
-      "Company: " +
-      (data.employer?.company_name || "Not provided");
+    homeIntroHeading.textContent =
+      "Find Your Next Great Employee";
 
-    homeCompanyLocation.textContent =
-      "Company Location: " +
-      (data.employer?.company_location || "Not provided");
+    homeIntroDescription.textContent =
+      "Youth Jobs makes it easier to connect with young adults looking for " +
+      "opportunities to learn, grow, and gain work experience. Create job listings, " +
+      "manage your opportunities, and review applications from interested candidates.";
 
   } else {
     throw new Error("Unrecognized account type.");

@@ -406,9 +406,6 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(
 }
 
 /* 7. Home page */
-.home-page header {
-  justify-content: space-between;
-}
 
 .home-main {
   display: block;
@@ -449,38 +446,65 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(
   line-height: 1.8;
 }
 
+.home-introduction {
+  max-width: 760px;
+  margin-top: 30px;
+  padding: 22px 26px;
+  background: rgba(34, 38, 45, 0.7);
+  border: 1px solid #353b44;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 12px 12px 0;
+}
+
+.home-introduction h2 {
+  margin: 0 0 12px;
+  color: var(--white);
+  font-size: 23px;
+}
+
+.home-introduction p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 .home-cta {
   display: inline-block;
   text-decoration: none;
 }
 
-.home-account {
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.home-account p {
-  margin: 5px 0;
-  overflow-wrap: anywhere;
-}
-
 .home-section {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 45px 28px 60px;
+  padding: 40px 28px 55px;
   scroll-margin-top: 20px;
 }
 
 .home-section h2 {
-  margin-bottom: 8px;
+  position: relative;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  color: var(--white);
   font-size: 26px;
+  font-weight: 700;
+}
+
+.home-section h2::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--primary);
+  border-radius: 3px;
 }
 
 .home-section-description {
-  margin-bottom: 28px;
+  max-width: 700px;
+  margin: 0 0 24px;
   color: var(--muted);
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .home-feature-grid {
@@ -490,38 +514,73 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(
 }
 
 .home-feature-card {
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
   background: var(--card);
   border: 1px solid #353b44;
   border-radius: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.home-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.home-feature-card .home-feature-label {
+  margin: 0 0 10px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
 }
 
 .home-feature-card h3 {
-  margin-top: 0;
+  margin: 0 0 12px;
   color: var(--white);
+  font-size: 19px;
 }
 
-.home-feature-card p {
+.home-feature-card p:not(.home-feature-label) {
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
 
-.home-feature-card span,
 .home-feature-card a {
   display: inline-block;
-  margin-top: 10px;
+  width: fit-content;
+  margin-top: auto;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: bold;
-}
-
-.home-feature-card a {
   text-decoration: none;
 }
 
 .home-feature-card a:hover {
   text-decoration: underline;
+}
+
+.home-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 18px;
+  color: var(--primary);
+  background: rgba(53, 201, 40, 0.10);
+  border: 1px solid rgba(53, 201, 40, 0.2);
+  border-radius: 10px;
+}
+
+.home-feature-icon svg {
+  width: 21px;
+  height: 21px;
 }
 
 /* 8. Job search page */
@@ -720,6 +779,10 @@ body.jobs-page-body > main {
 
   .home-hero {
     padding: 45px 24px;
+  }
+
+  .home-introduction {
+    padding: 18px;
   }
 
   .home-feature-grid {
@@ -1081,15 +1144,17 @@ body.jobs-page-body > main {
 
 .resources-intro {
   display: block;
-  margin-bottom: 35px;
+  margin-bottom: 38px;
 }
 
 .resources-intro h1 {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  font-size: clamp(32px, 5vw, 42px);
 }
 
 .resources-intro p {
-  line-height: 1.7;
+  max-width: 700px;
+  line-height: 1.8;
   color: var(--muted);
 }
 
@@ -1098,23 +1163,18 @@ body.jobs-page-body > main {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 0;
+  gap: 18px;
 }
 
-/* Individual topics */
+/* Individual resource cards */
 .resource-section {
   display: block;
   width: 100%;
-  padding: 25px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid var(--primary);
-  border-radius: 0;
-}
-
-/* First section gets a little less top spacing */
-.resource-section:first-child {
-  padding-top: 0;
+  padding: 26px 28px;
+  background: var(--card);
+  border: 1px solid #353b44;
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
 }
 
 /* Last section does not need a divider */
@@ -1123,25 +1183,34 @@ body.jobs-page-body > main {
 }
 
 .resource-section h2 {
-  margin: 0 0 12px;
-  color: var(--text);
+  margin: 0 0 14px;
+  color: var(--white);
+  font-size: 21px;
 }
 
 .resource-section p {
-  margin: 0 0 15px;
-  color: var(--text);
-  line-height: 1.7;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
 }
 
 .resource-section a {
   display: inline-block;
+  margin-bottom: 14px;
   color: var(--primary);
+  font-size: 14px;
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .resource-section a:hover {
   color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.resource-section:first-child a {
+  margin-bottom: 5px;
 }
 
 /* Preferred job filter */
@@ -1655,6 +1724,14 @@ body.jobs-page-body > main {
   .application-status-guide {
     padding: 20px;
   }
+
+  .resources-main {
+  margin: 30px auto;
+}
+
+.resource-section {
+  padding: 22px 20px;
+}
 }
 
 .applications-page header .brand {
