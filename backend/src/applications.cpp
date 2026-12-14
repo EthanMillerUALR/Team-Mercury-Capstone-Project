@@ -22,8 +22,13 @@ void register_application_routes(httplib::Server& svr, Database& db) {
             q.bind(1, user->id).bind(2, listing_id);
             if (q.step()) return reply_error(res, 409, "You already applied to this listing");
         }
-        Statement st(db, "INSERT INTO applications (applicant_id, job_listing_id) VALUES (?, ?);");
-        st.bind(1, user->id).bind(2, listing_id).run();
+        Statement st(db,
+            "INSERT INTO applications (applicant_id, job_listing_id, status_updated_at) "
+            "VALUES (?, ?, CURRENT_TIMESTAMP);");
+
+        st.bind(1, user->id)
+        .bind(2, listing_id)
+        .run();
         reply(res, 201, json{{"id", db.last_insert_id()}, {"status", "submitted"}});
     });
 
@@ -34,21 +39,24 @@ void register_application_routes(httplib::Server& svr, Database& db) {
 
         auto lock = db.lock();
         Statement st(db,
-                     "SELECT a.id, a.status, a.applied_at, l.id, l.title, e.company_name "
-                     "FROM applications a "
-                     "JOIN job_listings l ON l.id = a.job_listing_id "
-                     "JOIN employers e ON e.user_id = l.employer_id "
-                     "WHERE a.applicant_id = ? ORDER BY a.applied_at DESC, a.id DESC;");
+                        "SELECT a.id, a.status, a.applied_at, a.status_updated_at, "
+                        "l.id, l.title, e.company_name "
+                        "FROM applications a "
+                        "JOIN job_listings l ON l.id = a.job_listing_id "
+                        "JOIN employers e ON e.user_id = l.employer_id "
+                        "WHERE a.applicant_id = ? "
+                        "ORDER BY a.status_updated_at DESC, a.id DESC;");
         st.bind(1, user->id);
 
         json items = json::array();
         while (st.step()) {
             items.push_back(json{{"application_id", st.integer(0)},
-                                 {"status", st.text(1)},
-                                 {"applied_at", st.text(2)},
-                                 {"listing_id", st.integer(3)},
-                                 {"listing_title", st.text(4)},
-                                 {"company_name", st.text(5)}});
+                        {"status", st.text(1)},
+                        {"applied_at", st.text(2)},
+                        {"status_updated_at", st.text(3)},
+                        {"listing_id", st.integer(4)},
+                        {"listing_title", st.text(5)},
+                        {"company_name", st.text(6)}});
         }
         reply(res, 200, json{{"applications", items}});
     });
@@ -65,7 +73,7 @@ void register_application_routes(httplib::Server& svr, Database& db) {
         if (*owner != user->id) return reply_error(res, 403, "You can only view applicants for your own listings");
 
         Statement st(db,
-                     "SELECT a.id, a.status, a.applied_at, ap.user_id, p.name, u.email, ap.preferred_job, ap.resume_path "
+                     "SELECT a.id, a.status, a.applied_at, ap.user_id, u.name, u.email, ap.preferred_job, ap.resume_path "
                      "FROM applications a "
                      "JOIN applicants ap ON ap.user_id = a.applicant_id "
                      "JOIN profiles p ON p.user_id = a.applicant_id "
@@ -156,8 +164,15 @@ void register_application_routes(httplib::Server& svr, Database& db) {
             if (q.integer(0) != user->id)
                 return reply_error(res, 403, "You can only update applications for your own listings");
         }
-        Statement st(db, "UPDATE applications SET status = ? WHERE id = ?;");
-        st.bind(1, status).bind(2, application_id).run();
+        Statement st(db,
+            "UPDATE applications "
+            "SET status = ?, status_updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ? AND status != ?;");
+
+        st.bind(1, status)
+        .bind(2, application_id)
+        .bind(3, status)
+        .run();
         reply(res, 200, json{{"message", "Status updated"}, {"status", status}});
     });
 }

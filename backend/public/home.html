@@ -38,98 +38,144 @@
         Your account dashboard.
       </p>
 
-      <div class="home-account">
-        <h2>Account Information</h2>
-        <p id="homeName"></p>
-        <p id="homeEmail"></p>
-        <p id="homeRole"></p>
-        <p id="homeId"></p>
-      </div>
-
-      <div class="home-account" id="profileInformation" hidden>
-        <h2>Profile Information</h2>
-
-        <div id="applicantProfile" hidden>
-          <p id="homeBirthDate"></p>
-          <p id="homePhone"></p>
-          <p id="homeLocation"></p>
-          <p id="homePreferredJob"></p>
-        </div>
-
-        <div id="employerProfile" hidden>
-          <p id="homeCompany"></p>
-          <p id="homeCompanyLocation"></p>
-        </div>
-      </div>
+      <div class="home-introduction">
+      <h2 id="homeIntroHeading"></h2>
+      <p id="homeIntroDescription"></p>
+    </div>
     </section>
 
-    <section class="home-section" id="applicantDashboard" hidden>
-      <h2>Applicant Dashboard</h2>
-      <p class="home-section-description">
-        Find opportunities, explore career resources, and keep track of your applications.
+    
+<section class="home-section" id="applicantDashboard" hidden>
+  <h2>Applicant Dashboard</h2>
+  <p class="home-section-description">
+    Find opportunities, explore career resources, and keep track of your applications.
+  </p>
+
+  <div class="home-feature-grid">
+    <article class="home-feature-card">
+      <p class="home-feature-label">JOB SEARCH</p>
+      <div class="home-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+      </div>
+      <h3>Browse Jobs</h3>
+      <p>
+        Discover available opportunities, explore beginner-friendly positions,
+        and find jobs that match your interests and experience.
       </p>
+      <a href="/jobs.html">Find Opportunities &rarr;</a>
+    </article>
 
-      <div class="home-feature-grid">
-        <article class="home-feature-card">
-          <h3>Browse Jobs</h3>
-          <p>
-            Explore available job listings and find opportunities that match your interests.
-          </p>
-          <a href="/jobs.html">Browse Jobs &rarr;</a>
-        </article>
-
-        <article class="home-feature-card">
-          <h3>Career Help And Resources</h3>
-          <p>
-            Explore resources to help with resumes, interviews, and career preparation.
-          </p>
-          <a href="/resources.html">Explore Resources &rarr;</a>
-        </article>
-
-        <article class="home-feature-card">
-          <h3>My Applications</h3>
-          <p>
-            Keep track of the jobs you've applied for and check their application status.
-          </p>
-          <a href="/applications.html">View My Applications &rarr;</a>
-        </article>
+    <article class="home-feature-card">
+      <p class="home-feature-label">CAREER DEVELOPMENT</p>
+      <div class="home-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+        </svg>
       </div>
-    </section>
-
-    <section class="home-section" id="employerDashboard" hidden>
-      <h2>Employer Dashboard</h2>
-      <p class="home-section-description">
-        Create job opportunities, manage your listings, and review applicants.
+      <h3>Career Help & Resources</h3>
+      <p>
+        Learn how to build a resume, prepare for interviews, and develop
+        the skills you need to enter the workforce. If you are new to this website,
+        or overall employment pursuit, reading through this is highly recommended.
       </p>
+      <a href="/resources.html">Explore Resources &rarr;</a>
+    </article>
 
-      <div class="home-feature-grid">
-        <article class="home-feature-card">
-          <h3>Create a Job Listing</h3>
-          <p>
-            Create a new job listing to let applicants know about an available position.
-          </p>
-          <a href="/create-listing.html">Create Listing &rarr;</a>
-        </article>
-
-        <article class="home-feature-card">
-          <h3>Manage Job Listings</h3>
-          <p>
-            View and search through the job listings you have created.
-          </p>
-          <a href="/my-listings.html">View My Listings &rarr;</a>
-        </article>
-
-        <article class="home-feature-card employer-review-card">
-          <h3>Review Applications</h3>
-          <p>
-            Review applicants for your job listings and download resumes they have provided.
-          </p>
-          <div id="employerApplications" class="employer-applications" aria-live="polite">
-            Loading your applications...
-          </div>
-        </article>
+    <article class="home-feature-card">
+      <p class="home-feature-label">APPLICATION TRACKING</p>
+      <div class="home-feature-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <rect x="5" y="4" width="14" height="18" rx="2"></rect>
+          <path d="M9 4.5h6"></path>
+          <path d="m9 12 2 2 4-4"></path>
+          <path d="M9 17h6"></path>
+        </svg>
       </div>
-    </section>
+      <h3>My Applications</h3>
+      <p>
+        Keep your applications organized, check their current status,
+        and stay informed as employers review your submissions.
+      </p>
+      <a href="/applications.html">Track Applications &rarr;</a>
+    </article>
+  </div>
+</section>
+
+  <section class="home-section" id="employerDashboard" hidden>
+    <h2>Employer Dashboard</h2>
+    <p class="home-section-description">
+      Create job opportunities, manage your listings, and review applicants.
+    </p>
+
+    <div class="home-feature-grid">
+      <article class="home-feature-card">
+        <p class="home-feature-label">CREATE OPPORTUNITIES</p>
+        <div class="home-feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="M12 8v8M8 12h8"></path>
+          </svg>
+        </div>
+        <h3>Create a Job Listing</h3>
+        <p>
+          Post an available position and share important details
+          with young adults looking for work experience.
+        </p>
+        <a href="/create-listing.html">Create a Listing &rarr;</a>
+      </article>
+
+      <article class="home-feature-card">
+        <p class="home-feature-label">LISTING MANAGEMENT</p>
+        <div class="home-feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+            <rect x="3" y="7" width="18" height="14" rx="2"></rect>
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <path d="M3 12h18M10 12v2h4v-2"></path>
+          </svg>
+        </div>
+        <h3>Manage Job Listings</h3>
+        <p>
+          View your existing job postings, update position details,
+          and manage the opportunities your company offers.
+        </p>
+        <a href="/my-listings.html">Manage Listings &rarr;</a>
+      </article>
+
+      <article class="home-feature-card employer-review-card">
+        <p class="home-feature-label">APPLICANT MANAGEMENT</p>
+        <div class="home-feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <h3>Review Applications</h3>
+        <p>
+          View interested applicants, review their information and resumes,
+          and update application statuses as you make hiring decisions.
+        </p>
+        <a href="/review-applications.html">View Applicants &rarr;</a>
+      </article>
+    </div>
+  </section>
+
   </main>
 
   <footer class="home-footer">

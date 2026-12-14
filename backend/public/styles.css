@@ -44,10 +44,6 @@ body {
     var(--background);
 }
 
-[hidden] {
-  display: none !important;
-}
-
 h1 {
   margin: 0 0 10px;
   color: var(--white);
@@ -104,6 +100,7 @@ header {
 }
 
 .profile-link-photo {
+  display: block;
   object-fit: cover;
 }
 
@@ -114,6 +111,12 @@ header {
   color: #f0c75e;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Make sure hidden elements actually disappear. */
+.profile-link-photo[hidden],
+.profile-link-fallback[hidden] {
+  display: none !important;
 }
 
 .profile-link:hover,
@@ -347,7 +350,7 @@ select:focus {
 
 /* Login page layout */
 body:not(.home-page):not(.jobs-page-body):not(.applications-page)
-main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
+main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(.review-applications-main) {
     display: flex;
     flex: 1;
     justify-content: center;
@@ -403,9 +406,6 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
 }
 
 /* 7. Home page */
-.home-page header {
-  justify-content: space-between;
-}
 
 .home-main {
   display: block;
@@ -446,38 +446,65 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
   line-height: 1.8;
 }
 
+.home-introduction {
+  max-width: 760px;
+  margin-top: 30px;
+  padding: 22px 26px;
+  background: rgba(34, 38, 45, 0.7);
+  border: 1px solid #353b44;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 12px 12px 0;
+}
+
+.home-introduction h2 {
+  margin: 0 0 12px;
+  color: var(--white);
+  font-size: 23px;
+}
+
+.home-introduction p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 .home-cta {
   display: inline-block;
   text-decoration: none;
 }
 
-.home-account {
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.home-account p {
-  margin: 5px 0;
-  overflow-wrap: anywhere;
-}
-
 .home-section {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 45px 28px 60px;
+  padding: 40px 28px 55px;
   scroll-margin-top: 20px;
 }
 
 .home-section h2 {
-  margin-bottom: 8px;
+  position: relative;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  color: var(--white);
   font-size: 26px;
+  font-weight: 700;
+}
+
+.home-section h2::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--primary);
+  border-radius: 3px;
 }
 
 .home-section-description {
-  margin-bottom: 28px;
+  max-width: 700px;
+  margin: 0 0 24px;
   color: var(--muted);
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .home-feature-grid {
@@ -487,38 +514,73 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main) {
 }
 
 .home-feature-card {
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
   background: var(--card);
   border: 1px solid #353b44;
   border-radius: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.home-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.home-feature-card .home-feature-label {
+  margin: 0 0 10px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
 }
 
 .home-feature-card h3 {
-  margin-top: 0;
+  margin: 0 0 12px;
   color: var(--white);
+  font-size: 19px;
 }
 
-.home-feature-card p {
+.home-feature-card p:not(.home-feature-label) {
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
 
-.home-feature-card span,
 .home-feature-card a {
   display: inline-block;
-  margin-top: 10px;
+  width: fit-content;
+  margin-top: auto;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: bold;
-}
-
-.home-feature-card a {
   text-decoration: none;
 }
 
 .home-feature-card a:hover {
   text-decoration: underline;
+}
+
+.home-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 18px;
+  color: var(--primary);
+  background: rgba(53, 201, 40, 0.10);
+  border: 1px solid rgba(53, 201, 40, 0.2);
+  border-radius: 10px;
+}
+
+.home-feature-icon svg {
+  width: 21px;
+  height: 21px;
 }
 
 /* 8. Job search page */
@@ -717,6 +779,10 @@ body.jobs-page-body > main {
 
   .home-hero {
     padding: 45px 24px;
+  }
+
+  .home-introduction {
+    padding: 18px;
   }
 
   .home-feature-grid {
@@ -957,17 +1023,7 @@ body.jobs-page-body > main {
   }
 }
 
-[hidden] {
-  display: none !important;
-}
-
 /* Search control spacing */
-.search-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .search-controls input[type="search"] {
   width: 100%;
   padding: 12px;
@@ -1088,15 +1144,17 @@ body.jobs-page-body > main {
 
 .resources-intro {
   display: block;
-  margin-bottom: 35px;
+  margin-bottom: 38px;
 }
 
 .resources-intro h1 {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  font-size: clamp(32px, 5vw, 42px);
 }
 
 .resources-intro p {
-  line-height: 1.7;
+  max-width: 700px;
+  line-height: 1.8;
   color: var(--muted);
 }
 
@@ -1105,23 +1163,18 @@ body.jobs-page-body > main {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 0;
+  gap: 18px;
 }
 
-/* Individual topics */
+/* Individual resource cards */
 .resource-section {
   display: block;
   width: 100%;
-  padding: 25px 0;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid var(--primary);
-  border-radius: 0;
-}
-
-/* First section gets a little less top spacing */
-.resource-section:first-child {
-  padding-top: 0;
+  padding: 26px 28px;
+  background: var(--card);
+  border: 1px solid #353b44;
+  border-left: 3px solid var(--primary);
+  border-radius: 12px;
 }
 
 /* Last section does not need a divider */
@@ -1130,25 +1183,34 @@ body.jobs-page-body > main {
 }
 
 .resource-section h2 {
-  margin: 0 0 12px;
-  color: var(--text);
+  margin: 0 0 14px;
+  color: var(--white);
+  font-size: 21px;
 }
 
 .resource-section p {
-  margin: 0 0 15px;
-  color: var(--text);
-  line-height: 1.7;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
 }
 
 .resource-section a {
   display: inline-block;
+  margin-bottom: 14px;
   color: var(--primary);
+  font-size: 14px;
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .resource-section a:hover {
   color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.resource-section:first-child a {
+  margin-bottom: 5px;
 }
 
 /* Preferred job filter */
@@ -1200,8 +1262,11 @@ body.jobs-page-body > main {
 /* Create Job Listing page */
 
 .create-listing-main {
+  display: block;
+  flex: 1;
   width: min(800px, 92%);
   margin: 50px auto;
+  padding: 0;
 }
 
 .create-listing-intro {
@@ -1264,13 +1329,6 @@ body.jobs-page-body > main {
   font-weight: 600;
 }
 
-.create-listing-main {
-    display: block;
-    flex: 1;
-    width: min(800px, 92%);
-    margin: 50px auto;
-    padding: 0;
-}
 
 /* Employer My Listings page */
 
@@ -1666,6 +1724,14 @@ body.jobs-page-body > main {
   .application-status-guide {
     padding: 20px;
   }
+
+  .resources-main {
+  margin: 30px auto;
+}
+
+.resource-section {
+  padding: 22px 20px;
+}
 }
 
 .applications-page header .brand {
@@ -1674,4 +1740,201 @@ body.jobs-page-body > main {
 
 .applications-page header .brand:hover {
   text-decoration: none;
+}
+
+/* ==========================================
+   EMPLOYER APPLICATION REVIEW
+========================================== */
+
+.review-applications-main {
+  display: block;
+  flex: 1;
+  width: min(1000px, 92%);
+  margin: 50px auto;
+  padding: 0;
+}
+
+.review-applications-intro {
+  margin-bottom: 35px;
+}
+
+.review-applications-intro p:last-child {
+  max-width: 650px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.review-listing-section {
+  padding: 24px;
+  margin-bottom: 35px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.review-listing-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.review-listing-section select {
+  width: 100%;
+  max-width: 500px;
+}
+
+#listingMessage {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.review-applicants-section {
+  display: block;
+  margin-bottom: 45px;
+}
+
+.review-applicants-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.review-applicants-heading h2 {
+  margin-bottom: 8px;
+}
+
+.review-applicants-heading p {
+  color: var(--muted);
+}
+
+.applicant-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.applicant-review-card {
+  display: block;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.applicant-review-card h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: var(--white);
+}
+
+.applicant-review-card > p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.applicant-resume-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.applicant-status-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.applicant-status-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: bold;
+}
+
+.applicant-status-controls select {
+  min-width: 180px;
+}
+
+.applicant-status-message {
+  width: 100%;
+  margin: 5px 0 0;
+  color: var(--success);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .review-applications-main {
+    width: 92%;
+    margin: 30px auto;
+  }
+
+  .review-applicants-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .applicant-review-card,
+  .review-listing-section {
+    padding: 20px;
+  }
+
+  .applicant-status-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .applicant-status-controls select {
+    width: 100%;
+  }
+}
+
+/* CLICKABLE JOB LISTINGS - APPLICATION REVIEW */
+
+.review-listing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.listing-selection-description {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.listing-choice-button {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: bold;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.listing-choice-button:hover {
+  border-color: var(--primary);
+}
+
+.listing-choice-button.selected {
+  border: 2px solid var(--primary);
+  background: #252e29;
+}
+
+.listing-choice-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
