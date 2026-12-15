@@ -16,11 +16,22 @@
   --error: #f87171;
   --success: #4ade80;
   --radius: 10px;
+  --surface: #171a20;
+  --surface-hover: #1b1f26;
+  --chip: #2b3038;
+  --chip-hover: #363d47;
+  --border-soft: #353b44;
+  --header-border: #30353d;
+  --text-strong: #e5e7eb;
 }
 
 /* 2. Base styles */
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -113,12 +124,6 @@ header {
   font-weight: 700;
 }
 
-/* Make sure hidden elements actually disappear. */
-.profile-link-photo[hidden],
-.profile-link-fallback[hidden] {
-  display: none !important;
-}
-
 .profile-link:hover,
 .profile-link[aria-current="page"] {
   color: var(--primary);
@@ -135,7 +140,14 @@ header {
 }
 
 .home-page .brand,
-.jobs-page .brand {
+.jobs-page .brand,
+.jobs-page-body header .brand,
+.applications-page header .brand {
+  text-decoration: none;
+}
+
+.jobs-page-body header .brand:hover,
+.applications-page header .brand:hover {
   text-decoration: none;
 }
 
@@ -349,14 +361,13 @@ select:focus {
 }
 
 /* Login page layout */
-body:not(.home-page):not(.jobs-page-body):not(.applications-page)
-main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(.review-applications-main) {
-    display: flex;
-    flex: 1;
-    justify-content: center;
-    align-items: center;
-    min-height: calc(100vh - 68px);
-    padding: 48px 20px;
+.login-page main {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 68px);
+  padding: 48px 20px;
 }
 
 .card {
@@ -375,34 +386,6 @@ main:not(.resources-main):not(.create-listing-main):not(.applications-main):not(
   margin: 0 0 24px;
   color: var(--muted);
   line-height: 1.6;
-}
-
-.welcome {
-  text-align: center;
-}
-
-.welcome-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 66px;
-  height: 66px;
-  margin-bottom: 20px;
-  color: var(--success);
-  background: rgba(74, 222, 128, 0.12);
-  border: 1px solid rgba(74, 222, 128, 0.25);
-  border-radius: 50%;
-  font-size: 30px;
-}
-
-#welcomeEmail {
-  color: #e5e7eb;
-  overflow-wrap: anywhere;
-}
-
-#welcomeId {
-  color: var(--muted);
-  font-size: 13px;
 }
 
 /* 7. Home page */
@@ -746,30 +729,7 @@ body.jobs-page-body > main {
   font-size: 14px;
 }
 
-/* 9. Placeholder / resources page */
-.placeholder-main {
-  display: grid;
-  min-height: 65vh;
-  place-content: center;
-  padding: 40px 24px;
-  text-align: center;
-}
-
-.placeholder-main h1 {
-  margin: 12px 0;
-  font-size: clamp(30px, 5vw, 44px);
-}
-
-.placeholder-main p {
-  max-width: 520px;
-  color: var(--muted);
-  line-height: 1.7;
-}
-
-.placeholder-main .button {
-  justify-self: center;
-  margin-top: 16px;
-}
+/* 9. (placeholder styles removed — unused) */
 
 /* 10. Responsive layouts */
 @media (max-width: 700px) {
@@ -933,7 +893,6 @@ body.jobs-page-body > main {
   background: rgba(255, 255, 255, 0.04);
 }
 
-
 .profile-avatar-wrap {
   flex: 0 0 112px;
   width: 112px;
@@ -1036,103 +995,92 @@ body.jobs-page-body > main {
   font-weight: 600;
 }
 
-/* Beginner filter */
-.beginner-filter {
+/* Job search filter cards */
+.beginner-filter,
+.preferred-job-filter {
   padding: 14px;
-  border: 1px solid #bbf7d0;
-  border-radius: var(--radius);
-  background: #f0fdf4;
   margin: 8px 0;
+  border: 1px solid rgba(53, 201, 40, 0.35);
+  border-radius: var(--radius);
+  background: rgba(53, 201, 40, 0.08);
 }
 
-.beginner-filter-label {
+.beginner-filter-label,
+.preferred-job-filter label {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  cursor: pointer;
   width: 100%;
+  margin: 0;
+  cursor: pointer;
 }
 
-.beginner-filter-label input[type="checkbox"] {
+.beginner-filter-label input[type="checkbox"],
+.preferred-job-filter input[type="checkbox"],
+.beginner-filter input[type="checkbox"] {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
   margin: 3px 0 0;
 }
 
-.beginner-filter-label span {
+.beginner-filter-label span,
+.preferred-job-filter label span {
   display: flex;
   flex-direction: column;
   gap: 5px;
   flex: 1;
 }
 
-/* Beginner badge on job cards */
+.beginner-filter-label strong,
+.preferred-job-filter strong {
+  color: var(--success);
+}
+
+.beginner-filter-label small,
+.preferred-job-filter small,
+#preferredJobMessage {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#preferredJobMessage {
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
 .beginner-badge {
   display: inline-block;
   padding: 6px 10px;
   margin-bottom: 10px;
   border-radius: 20px;
-  background: #dcfce7;
-  color: #166534;
+  background: rgba(53, 201, 40, 0.15);
+  color: var(--success);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
-/* Pay display */
 .job-pay {
   font-weight: 700;
 }
 
-/* Job requirements */
 .job-credentials {
-    margin-top: 15px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--background);
-    color: var(--text);
-}
-
-.job-credentials strong,
-.job-credentials p {
-    color: var(--text);
-    opacity: 1;
-}
-
-.beginner-filter input[type="checkbox"] {
-  width: auto;
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-
-.beginner-filter-label strong {
-  color: #166534;
-}
-
-.beginner-filter-label small {
-  color: #374151;
-  opacity: 1;
-  line-height: 1.5;
-}
-
-/* Improve readability of job requirements */
-.job-credentials {
-  background: #f9fafb;
-  color: #1f2937;
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
 }
 
 .job-credentials strong {
-  color: #1f2937;
-  opacity: 1;
+  color: var(--white);
 }
 
 .job-credentials p {
-  color: #374151;
-  opacity: 1;
+  color: var(--muted);
   line-height: 1.5;
 }
-
 
 /* Career Resources page */
 
@@ -1213,61 +1161,23 @@ body.jobs-page-body > main {
   margin-bottom: 5px;
 }
 
-/* Preferred job filter */
-.preferred-job-filter {
-  padding: 14px;
-  margin: 8px 0;
-  border: 1px solid #25a814;
-  border-radius: var(--radius);
-}
-
-.preferred-job-filter label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-  width: 100%;
-}
-
-.preferred-job-filter input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  margin: 3px 0 0;
-}
-
-.preferred-job-filter label span {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-}
-
-.preferred-job-filter strong {
-  color: #166534;
-}
-
-.preferred-job-filter small {
-  color: #374151;
-  opacity: 1;
-  line-height: 1.5;
-}
-
-#preferredJobMessage {
-  margin-top: 10px;
-  color: #374151;
-  font-size: 0.9rem;
-}
-
-/* Create Job Listing page */
-
-.create-listing-main {
+/* Shared content-page shell */
+.create-listing-main,
+.my-listings-main,
+.applications-main,
+.review-applications-main {
   display: block;
   flex: 1;
-  width: min(800px, 92%);
+  width: min(1000px, 92%);
   margin: 50px auto;
   padding: 0;
 }
+
+.create-listing-main {
+  width: min(800px, 92%);
+}
+
+/* Create Job Listing page */
 
 .create-listing-intro {
   margin-bottom: 30px;
@@ -1325,20 +1235,18 @@ body.jobs-page-body > main {
 }
 
 #listingMessage {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.create-listing-main #listingMessage {
   color: var(--primary);
   font-weight: 600;
+  font-size: inherit;
 }
-
 
 /* Employer My Listings page */
-
-.my-listings-main {
-    display: block;
-    flex: 1;
-    width: min(1000px, 92%);
-    margin: 50px auto;
-    padding: 0;
-}
 
 .my-listings-intro {
     margin-bottom: 35px;
@@ -1445,15 +1353,6 @@ body.jobs-page-body > main {
     color: var(--muted);
 }
 
-/* Remove the underline from the Youth Jobs header link on the jobs page. */
-.jobs-page-body header .brand {
-  text-decoration: none;
-}
-
-.jobs-page-body header .brand:hover {
-  text-decoration: none;
-}
-
 /* Spacing between listing action buttons */
 .my-listing-actions {
   display: flex;
@@ -1462,26 +1361,25 @@ body.jobs-page-body > main {
   flex-wrap: wrap;
 }
 
-/* Soft green Edit button */
+/* Edit / Delete listing actions */
 .my-listing-actions .edit-button {
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  color: var(--success);
+  background: rgba(53, 201, 40, 0.12);
+  border: 1px solid rgba(53, 201, 40, 0.35);
 }
 
 .my-listing-actions .edit-button:hover {
-  background-color: #bbf7d0;
+  background: rgba(53, 201, 40, 0.2);
 }
 
-/* Red Delete button */
 .my-listing-actions .delete-button {
-  background-color: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
+  color: var(--error);
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
 .my-listing-actions .delete-button:hover {
-  background-color: #fecaca;
+  background: rgba(248, 113, 113, 0.2);
 }
 
 /* Apply button on job cards */
@@ -1493,7 +1391,7 @@ body.jobs-page-body > main {
 /* Application submission messages */
 .application-message {
   margin-top: 10px;
-  color: #047857;
+  color: var(--success);
   font-size: 0.9rem;
 }
 
@@ -1503,18 +1401,9 @@ body.jobs-page-body > main {
   cursor: not-allowed;
 }
 
-
 /* ==========================================
    APPLICANT APPLICATION TRACKER
 ========================================== */
-
-.applications-main {
-  display: block;
-  flex: 1;
-  width: min(1000px, 92%);
-  margin: 50px auto;
-  padding: 0;
-}
 
 .applications-intro {
   display: block;
@@ -1715,7 +1604,11 @@ body.jobs-page-body > main {
     flex-direction: column;
   }
 
-  .applications-main {
+  .applications-main,
+  .create-listing-main,
+  .my-listings-main,
+  .review-applications-main,
+  .resources-main {
     width: 92%;
     margin: 30px auto;
   }
@@ -1725,34 +1618,14 @@ body.jobs-page-body > main {
     padding: 20px;
   }
 
-  .resources-main {
-  margin: 30px auto;
-}
-
-.resource-section {
-  padding: 22px 20px;
-}
-}
-
-.applications-page header .brand {
-  text-decoration: none;
-}
-
-.applications-page header .brand:hover {
-  text-decoration: none;
+  .resource-section {
+    padding: 22px 20px;
+  }
 }
 
 /* ==========================================
    EMPLOYER APPLICATION REVIEW
 ========================================== */
-
-.review-applications-main {
-  display: block;
-  flex: 1;
-  width: min(1000px, 92%);
-  margin: 50px auto;
-  padding: 0;
-}
 
 .review-applications-intro {
   margin-bottom: 35px;
@@ -1781,12 +1654,6 @@ body.jobs-page-body > main {
 .review-listing-section select {
   width: 100%;
   max-width: 500px;
-}
-
-#listingMessage {
-  margin-bottom: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 .review-applicants-section {
